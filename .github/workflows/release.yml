@@ -12,14 +12,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Skip if this version is already released
+        id: version
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+            echo "::notice::v$VERSION is already released. Bump the version in package.json to publish a new release."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Publishing new version v$VERSION"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.version.outputs.skip != 'true'
         with:
           node-version: 20
 
       - name: Install dependencies
+        if: steps.version.outputs.skip != 'true'
         run: npm ci
 
       - name: Build and publish
+        if: steps.version.outputs.skip != 'true'
         run: npx electron-vite build && npx electron-builder --config electron-builder.yml --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
