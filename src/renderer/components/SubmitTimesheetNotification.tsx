@@ -3,11 +3,15 @@ import { TimesheetDay, TimesheetStatus, TimesheetWeek } from '../../shared/types
 import NotificationShell from './NotificationShell'
 import ExternalLinkIcon from './ExternalLinkIcon'
 import { ChevronLeftIcon, ChevronRightIcon, LoaderIcon, SendIcon, SquareIcon } from './Icons'
-import { Banner, Button, LoadingRow, Message } from './ui'
+import { Banner, Button, Message } from './ui'
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const BAR_TRACK_HEIGHT = 44
+// Tall enough for a two-line banner, so one-line messages don't shrink the window.
+const MESSAGE_SLOT_CLASS = 'min-h-[57px] flex flex-col [&>*]:flex-1 [&>*]:items-center'
+// Placeholder bar heights while loading, so the skeleton reads as a chart.
+const SKELETON_BARS = [36, 30, 38, 34, 26, 3, 3]
 
 type Phase = 'review' | 'submitting' | 'submitted' | 'approvals-off'
 
@@ -32,6 +36,28 @@ function formatRange(start: string, end: string): string {
     return `${s.getDate()} ${MONTHS[s.getMonth()]} – ${e.getDate()} ${MONTHS[e.getMonth()]} ${e.getFullYear()}`
   }
   return `${s.getDate()} – ${e.getDate()} ${MONTHS[e.getMonth()]} ${e.getFullYear()}`
+}
+
+function isCurrentWeekStart(start: string): boolean {
+  const now = new Date()
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  const s = parseDate(start).getTime()
+  return s <= today && today < parseDate(shiftWeek(start, 1)).getTime()
+}
+
+function weekEnd(start: string): string {
+  const d = parseDate(start)
+  d.setDate(d.getDate() + 6)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** Text kept in layout but hidden behind a pulsing block, so the skeleton has the real size. */
+function Sk({ children, className = '' }: { children: React.ReactNode; className?: string }): JSX.Element {
+  return (
+    <span className={`rounded bg-slate-200 text-transparent animate-pulse select-none ${className}`} aria-hidden="true">
+      {children}
+    </span>
+  )
 }
 
 function weeksAgoLabel(start: string, isCurrentWeek: boolean): string {
@@ -77,6 +103,24 @@ function StatusPill({ status }: { status: TimesheetStatus }): JSX.Element | null
   )
 }
 
+function DayBarsSkeleton({ firstWeekday }: { firstWeekday: number | null }): JSX.Element {
+  return (
+    <div className="flex gap-1.5 px-2.5 pt-2.5 pb-2 rounded-lg border border-slate-200 bg-slate-50">
+      {SKELETON_BARS.map((height, i) => (
+        <div key={i} className="flex-1 min-w-0 flex flex-col items-center gap-1">
+          <span className="text-[11px] font-semibold"><Sk>8h 00</Sk></span>
+          <div className="w-full flex items-end justify-center" style={{ height: BAR_TRACK_HEIGHT }}>
+            <div className="w-6 rounded-t bg-slate-200 animate-pulse" style={{ height }} />
+          </div>
+          <span className="text-[11px] text-slate-500">
+            {firstWeekday === null ? <Sk>Mon</Sk> : DAY_NAMES[(firstWeekday + i) % 7]}
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function DayBars({ days, target }: { days: TimesheetDay[]; target: number }): JSX.Element {
   const scale = Math.max(target, ...days.map((d) => d.hours), 1) * 1.06
   return (
@@ -105,6 +149,8 @@ function DayBars({ days, target }: { days: TimesheetDay[]; target: number }): JS
 
 export default function SubmitTimesheetNotification(): JSX.Element {
   const [week, setWeek] = useState<TimesheetWeek | null>(null)
+  // Week shown in the header; set as soon as the user navigates, before its data arrives.
+  const [displayStart, setDisplayStart] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [phase, setPhase] = useState<Phase>('review')
   const [error, setError] = useState<string | null>(null)
@@ -116,12 +162,16 @@ export default function SubmitTimesheetNotification(): JSX.Element {
   /** `silent` keeps the current week on screen while reloading (no loading row). */
   const load = useCallback(async (weekStart?: string, silent = false): Promise<void> => {
     if (!silent) setLoading(true)
+    if (weekStart) setDisplayStart(weekStart)
     setError(null)
     try {
       const data = await window.jarvest.getTimesheetWeek(weekStart)
       setWeek(data)
+      setDisplayStart(data.periodStart)
       setPhase(data.approvalsEnabled === false ? 'approvals-off' : 'review')
     } catch (err) {
+      // Don't leave the previous week's numbers under the new week's label.
+      if (!silent) setWeek(null)
       setError(err instanceof Error ? err.message : 'Failed to load your timesheet')
     } finally {
       setLoading(false)
@@ -221,38 +271,57 @@ export default function SubmitTimesheetNotification(): JSX.Element {
 
   return (
     <NotificationShell title="Submit timesheet" actions={actions}>
-      {week && (
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => load(shiftWeek(week.periodStart, -1))}
-            disabled={busy || phase === 'submitted'}
-            className="w-7 h-7 flex items-center justify-center rounded-[7px] border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white transition-colors"
-            aria-label="Previous week"
-          >
-            <ChevronLeftIcon className="w-4 h-4" />
-          </button>
-          <div className="flex-1 min-w-0 flex flex-col items-center leading-tight">
-            <p className="text-sm font-semibold text-slate-900">{formatRange(week.periodStart, week.periodEnd)}</p>
-            <p className="text-[11px] text-slate-500">
-              {weeksAgoLabel(week.periodStart, week.isCurrentWeek)}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => load(shiftWeek(week.periodStart, 1))}
-            disabled={busy || week.isCurrentWeek || phase === 'submitted'}
-            className="w-7 h-7 flex items-center justify-center rounded-[7px] border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white transition-colors"
-            aria-label="Next week"
-          >
-            <ChevronRightIcon className="w-4 h-4" />
-          </button>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => displayStart && load(shiftWeek(displayStart, -1))}
+          disabled={busy || !displayStart || phase === 'submitted'}
+          className="w-7 h-7 flex items-center justify-center rounded-[7px] border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white transition-colors"
+          aria-label="Previous week"
+        >
+          <ChevronLeftIcon className="w-4 h-4" />
+        </button>
+        <div className="flex-1 min-w-0 flex flex-col items-center leading-tight">
+          {displayStart ? (
+            <>
+              <p className="text-sm font-semibold text-slate-900">{formatRange(displayStart, weekEnd(displayStart))}</p>
+              <p className="text-[11px] text-slate-500">{weeksAgoLabel(displayStart, isCurrentWeekStart(displayStart))}</p>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-semibold"><Sk>14 – 20 Dec 2026</Sk></p>
+              <p className="text-[11px]"><Sk>This week</Sk></p>
+            </>
+          )}
         </div>
-      )}
+        <button
+          type="button"
+          onClick={() => displayStart && load(shiftWeek(displayStart, 1))}
+          disabled={busy || !displayStart || isCurrentWeekStart(displayStart) || phase === 'submitted'}
+          className="w-7 h-7 flex items-center justify-center rounded-[7px] border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white transition-colors"
+          aria-label="Next week"
+        >
+          <ChevronRightIcon className="w-4 h-4" />
+        </button>
+      </div>
 
-      {loading ? (
-        <LoadingRow>Loading your week…</LoadingRow>
-      ) : week ? (
+      {loading || !week ? (
+        error && !week ? null : (
+          <>
+            <div className="flex items-center gap-2">
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-medium text-slate-500">Total tracked</p>
+                <p className="text-[28px] font-bold leading-tight tracking-tight"><Sk>00h 00m</Sk></p>
+              </div>
+              <span className="text-[11px] font-semibold"><Sk className="inline-block rounded-full px-2 py-[3px]">Not submitted</Sk></span>
+            </div>
+            <DayBarsSkeleton firstWeekday={displayStart ? parseDate(displayStart).getDay() : null} />
+            <div className={MESSAGE_SLOT_CLASS}>
+              <div className="rounded-lg bg-slate-100 animate-pulse" />
+            </div>
+          </>
+        )
+      ) : (
         <>
           <div className="flex items-center gap-2">
             <div className="flex-1 min-w-0">
@@ -266,6 +335,7 @@ export default function SubmitTimesheetNotification(): JSX.Element {
 
           <DayBars days={week.days} target={target} />
 
+          <div className={MESSAGE_SLOT_CLASS}>
           {phase === 'approvals-off' ? (
             <Banner tone="error">
               Timesheet approvals aren&apos;t enabled for your Harvest account. Ask a Harvest admin to turn on Approvals.
@@ -303,8 +373,9 @@ export default function SubmitTimesheetNotification(): JSX.Element {
           ) : (
             <Banner tone="info">Submitting notifies your approvers; entries lock once approved.</Banner>
           )}
+          </div>
         </>
-      ) : null}
+      )}
 
       {error && <Banner tone="error">{error}</Banner>}
     </NotificationShell>
