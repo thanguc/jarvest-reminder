@@ -113,6 +113,9 @@ export function handleTrayMenuAction(action: string): void {
     case 'log-daily-scrum':
       showNotification('daily-scrum')
       break
+    case 'submit-timesheet':
+      showNotification('submit-timesheet')
+      break
     case 'settings':
       showSettings()
       break

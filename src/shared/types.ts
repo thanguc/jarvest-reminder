@@ -61,6 +61,9 @@ export interface HarvestTimeEntry {
   is_running: boolean
   timer_started_at: string | null
   notes: string | null
+  is_locked?: boolean
+  locked_reason?: string | null
+  approval_status?: 'unsubmitted' | 'submitted' | 'approved' | null
   project: HarvestProject
   task: HarvestTask
   external_reference?: {
@@ -83,6 +86,36 @@ export interface HarvestProjectAssignment {
   project: HarvestProject
   task_assignments: { task: HarvestTask }[]
 }
+
+// ── Timesheet submission ──
+
+/** From the entries' approval_status; 'unknown' only if Harvest stops returning that field. */
+export type TimesheetStatus = 'not-submitted' | 'submitted' | 'approved' | 'unknown'
+
+export interface TimesheetDay {
+  date: string // YYYY-MM-DD
+  weekday: number // 0=Sun … 6=Sat
+  hours: number
+  isWorkDay: boolean
+  isFuture: boolean
+}
+
+export interface TimesheetWeek {
+  periodStart: string
+  periodEnd: string
+  isCurrentWeek: boolean
+  days: TimesheetDay[]
+  totalHours: number
+  dailyTargetHours: number
+  status: TimesheetStatus
+  /** null when it couldn't be determined; the submit call then reports it. */
+  approvalsEnabled: boolean | null
+  runningEntry: { id: number; label: string; hours: number } | null
+}
+
+export type SubmitTimesheetResult =
+  | { ok: true }
+  | { ok: false; code: 'approvals-disabled' | 'error'; message: string }
 
 // ── Jira API Types ──
 
@@ -116,7 +149,7 @@ export interface UpdateInfo {
 
 // ── Notification Types ──
 
-export type NotificationView = 'no-timer' | 'eod-summary' | 'eod-running' | 'settings' | 'update-available' | 'update-success' | 'offline-confirm' | 'go-online' | 'tray-menu' | 'daily-scrum'
+export type NotificationView = 'no-timer' | 'eod-summary' | 'eod-running' | 'settings' | 'update-available' | 'update-success' | 'offline-confirm' | 'go-online' | 'tray-menu' | 'daily-scrum' | 'submit-timesheet'
 
 export interface DailyScrumPrefs {
   projectId: number | null

@@ -4,7 +4,7 @@ import { SettingsIcon } from './Icons'
 
 // Keep in sync with NOTIFICATION_MAX_HEIGHT in src/main/windows.ts: main clamps the
 // window to this height, so the reserve above the shell must not push it past it.
-const NOTIFICATION_MAX_HEIGHT = 400
+const NOTIFICATION_MAX_HEIGHT = 640
 
 interface NotificationShellProps {
   title: string

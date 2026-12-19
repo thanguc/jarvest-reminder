@@ -112,6 +112,15 @@ export const RefreshIcon = (p: IconProps): JSX.Element => (
     <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" />
   </Svg>
 )
+export const ChevronLeftIcon = (p: IconProps): JSX.Element => (
+  <Svg {...p}><path d="m15 18-6-6 6-6" /></Svg>
+)
+export const SendIcon = (p: IconProps): JSX.Element => (
+  <Svg {...p}>
+    <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+    <path d="m21.854 2.147-10.94 10.939" />
+  </Svg>
+)
 export const ChevronDownIcon = (p: IconProps): JSX.Element => (
   <Svg {...p}><path d="m6 9 6 6 6-6" /></Svg>
 )
