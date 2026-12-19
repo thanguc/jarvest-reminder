@@ -9,7 +9,8 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const BAR_TRACK_HEIGHT = 44
 // Tall enough for a two-line banner, so one-line messages don't shrink the window.
-const MESSAGE_SLOT_CLASS = 'min-h-[57px] flex flex-col [&>*]:flex-1 [&>*]:items-center'
+// flex-wrap + content-center centres short banners while the icon stays on the first line.
+const MESSAGE_SLOT_CLASS = 'min-h-[57px] flex flex-col [&>*]:flex-1 [&>*]:flex-wrap [&>*]:content-center'
 // Placeholder bar heights while loading, so the skeleton reads as a chart.
 const SKELETON_BARS = [36, 30, 38, 34, 26, 3, 3]
 
@@ -82,6 +83,24 @@ function isUnderTarget(day: TimesheetDay, target: number): boolean {
   return target > 0 && day.isWorkDay && !day.isFuture && day.hours < target - 0.005
 }
 
+/** A work day that hasn't happened yet and isn't fully logged (e.g. submitting mid-week). */
+function isUpcoming(day: TimesheetDay, target: number): boolean {
+  return target > 0 && day.isWorkDay && day.isFuture && day.hours < target - 0.005
+}
+
+function todayString(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+function DayLabel({ weekday, today }: { weekday: number; today: boolean }): JSX.Element {
+  return today ? (
+    <span className="px-1.5 rounded-full bg-[#1558BC]/10 text-[11px] font-bold text-[#1558BC]">{DAY_NAMES[weekday]}</span>
+  ) : (
+    <span className="text-[11px] text-slate-500">{DAY_NAMES[weekday]}</span>
+  )
+}
+
 function joinNames(names: string[]): string {
   if (names.length <= 1) return names.join('')
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
@@ -123,14 +142,21 @@ function DayBarsSkeleton({ firstWeekday }: { firstWeekday: number | null }): JSX
 
 function DayBars({ days, target }: { days: TimesheetDay[]; target: number }): JSX.Element {
   const scale = Math.max(target, ...days.map((d) => d.hours), 1) * 1.06
+  const today = todayString()
   return (
     <div className="flex gap-1.5 px-2.5 pt-2.5 pb-2 rounded-lg border border-slate-200 bg-slate-50">
       {days.map((day) => {
         const under = isUnderTarget(day, target)
+        const upcoming = isUpcoming(day, target)
         const empty = day.hours === 0
-        const color = under ? 'bg-[#F27A20]' : empty ? 'bg-slate-200' : 'bg-[#1558BC]'
-        const text = under ? 'text-[#F27A20]' : empty ? 'text-slate-400' : 'text-slate-700'
-        const height = empty ? 3 : Math.max(4, Math.round((day.hours / scale) * BAR_TRACK_HEIGHT))
+        const color = upcoming
+          ? 'border border-dashed border-[#F27A20] bg-[#F27A20]/[0.08]'
+          : under ? 'bg-[#F27A20]' : empty ? 'bg-slate-200' : 'bg-[#1558BC]'
+        const text = under || upcoming ? 'text-[#F27A20]' : empty ? 'text-slate-400' : 'text-slate-700'
+        // Upcoming days show the target as an outline: what's still to be logged.
+        const height = upcoming
+          ? Math.round((target / scale) * BAR_TRACK_HEIGHT)
+          : empty ? 3 : Math.max(4, Math.round((day.hours / scale) * BAR_TRACK_HEIGHT))
         return (
           <div key={day.date} className="flex-1 min-w-0 flex flex-col items-center gap-1">
             <span className={`text-[11px] font-semibold tabular-nums whitespace-nowrap ${text}`}>
@@ -139,7 +165,7 @@ function DayBars({ days, target }: { days: TimesheetDay[]; target: number }): JS
             <div className="w-full flex items-end justify-center" style={{ height: BAR_TRACK_HEIGHT }}>
               <div className={`w-6 rounded-t ${color}`} style={{ height }} />
             </div>
-            <span className="text-[11px] text-slate-500">{DAY_NAMES[day.weekday]}</span>
+            <DayLabel weekday={day.weekday} today={day.date === today} />
           </div>
         )
       })}
@@ -229,6 +255,7 @@ export default function SubmitTimesheetNotification(): JSX.Element {
   const busy = loading || phase === 'submitting'
   const target = week?.dailyTargetHours ?? 0
   const underDays = week ? week.days.filter((d) => isUnderTarget(d, target)) : []
+  const upcomingDays = week ? week.days.filter((d) => isUpcoming(d, target)) : []
   const alreadyDone = week?.status === 'submitted' || week?.status === 'approved'
   const isEmpty = !!week && week.totalHours === 0
 
@@ -355,8 +382,16 @@ export default function SubmitTimesheetNotification(): JSX.Element {
             </Banner>
           ) : isEmpty ? (
             <Message>No time tracked this week.</Message>
-          ) : underDays.length > 0 ? (
+          ) : underDays.length > 0 || upcomingDays.length > 0 ? (
             <Banner tone="warning">
+              {upcomingDays.length > 0 && (
+                <p>
+                  The week isn&apos;t over: {joinNames(upcomingDays.map((d) => DAY_NAMES[d.weekday]))}{' '}
+                  {upcomingDays.length === 1 ? "isn't" : "aren't"} logged yet.
+                </p>
+              )}
+              {underDays.length > 0 && (
+                <>
               <p>
                 {joinNames(underDays.map((d) => DAY_NAMES[d.weekday]))} {underDays.length === 1 ? 'is' : 'are'} under
                 your {formatHours(target)} work day.
@@ -369,6 +404,8 @@ export default function SubmitTimesheetNotification(): JSX.Element {
                 Fix {underDays.length === 1 ? 'this day' : 'these days'} in Harvest before submitting
                 <ExternalLinkIcon className="w-3 h-3" />
               </button>
+                </>
+              )}
             </Banner>
           ) : (
             <Banner tone="info">Submitting notifies your approvers; entries lock once approved.</Banner>
