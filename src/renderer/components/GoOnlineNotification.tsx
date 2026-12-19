@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
 import NotificationShell from './NotificationShell'
+import { WifiIcon } from './Icons'
+import { CloseButton, StatusRow } from './ui'
 
 const CLOSE_DELAY_SECONDS = 5
 
@@ -30,32 +32,14 @@ export default function GoOnlineNotification(): JSX.Element {
 
   return (
     <NotificationShell
-      title="Back Online"
-      actions={
-        <>
-          <span className="text-xs text-gray-400 mr-auto">
-            Closing in {closeCountdown}s…
-          </span>
-          <button
-            onClick={handleDismiss}
-            className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-200 rounded-md transition-colors"
-          >
-            Close
-          </button>
-        </>
-      }
+      title="Back online"
+      actions={<CloseButton onClick={handleDismiss} countdown={closeCountdown} />}
     >
-      <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          <span className="inline-block w-2.5 h-2.5 rounded-full bg-green-500 flex-shrink-0" />
-          <p className="text-sm font-medium text-gray-800">You're back online.</p>
-        </div>
-        <p className="text-sm text-gray-600">
-          {isTimerDetected
-            ? 'A running timer was detected in Harvest. You\'ve been switched back to online mode automatically.'
-            : 'Timer checks and reminders have resumed.'}
-        </p>
-      </div>
+      <StatusRow icon={<WifiIcon className="w-5 h-5" />} color="#16A34A" title="You're back online">
+        {isTimerDetected
+          ? "A running timer was detected in Harvest, so you've been switched back to online mode."
+          : 'Timer checks and reminders have resumed.'}
+      </StatusRow>
     </NotificationShell>
   )
 }
