@@ -61,6 +61,10 @@ export interface HarvestTimeEntry {
   is_running: boolean
   timer_started_at: string | null
   notes: string | null
+  billable?: boolean
+  is_locked?: boolean
+  locked_reason?: string | null
+  client?: { id: number; name: string } | null
   project: HarvestProject
   task: HarvestTask
   external_reference?: {
@@ -83,6 +87,47 @@ export interface HarvestProjectAssignment {
   project: HarvestProject
   task_assignments: { task: HarvestTask }[]
 }
+
+// ── Timesheet submission ──
+
+/** 'unknown' when the user can't read approvals (Harvest only lets managers/admins list them). */
+export type TimesheetStatus = 'not-submitted' | 'submitted' | 'approved' | 'unknown'
+
+export interface TimesheetDay {
+  date: string // YYYY-MM-DD
+  weekday: number // 0=Sun … 6=Sat
+  hours: number
+  isWorkDay: boolean
+  isFuture: boolean
+}
+
+export interface TimesheetProject {
+  id: number
+  name: string
+  clientName: string | null
+  tasks: string[]
+  hours: number
+  billableHours: number
+}
+
+export interface TimesheetWeek {
+  periodStart: string
+  periodEnd: string
+  isCurrentWeek: boolean
+  days: TimesheetDay[]
+  projects: TimesheetProject[]
+  totalHours: number
+  billableHours: number
+  dailyTargetHours: number
+  status: TimesheetStatus
+  /** null when it couldn't be determined; the submit call then reports it. */
+  approvalsEnabled: boolean | null
+  runningEntry: { id: number; label: string; hours: number } | null
+}
+
+export type SubmitTimesheetResult =
+  | { ok: true }
+  | { ok: false; code: 'approvals-disabled' | 'error'; message: string }
 
 // ── Jira API Types ──
 
@@ -116,7 +161,7 @@ export interface UpdateInfo {
 
 // ── Notification Types ──
 
-export type NotificationView = 'no-timer' | 'eod-summary' | 'eod-running' | 'settings' | 'update-available' | 'update-success' | 'offline-confirm' | 'go-online' | 'tray-menu' | 'daily-scrum'
+export type NotificationView = 'no-timer' | 'eod-summary' | 'eod-running' | 'settings' | 'update-available' | 'update-success' | 'offline-confirm' | 'go-online' | 'tray-menu' | 'daily-scrum' | 'submit-timesheet'
 
 export interface DailyScrumPrefs {
   projectId: number | null

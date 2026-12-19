@@ -34,7 +34,7 @@ function buildMoreSubmenuItems(): SubmenuItem[] {
   return [
     { label: 'Go to Harvest', action: 'go-to-harvest', external: true },
     { label: 'Log daily scrum entry', action: 'log-daily-scrum' },
-    { label: 'Submit timesheet', action: 'submit-timesheet', disabled: true }
+    { label: 'Submit timesheet', action: 'submit-timesheet' }
   ]
 }
 
