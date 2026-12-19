@@ -18,7 +18,7 @@ npx tsc --noEmit -p tsconfig.web.json    # renderer + shared
 npx tsc --noEmit -p tsconfig.node.json   # main + preload + shared
 ```
 
-Known existing errors (don't mistake them for regressions): `tsconfig.node.json` reports TS6059 because `electron.vite.config.ts` is outside `rootDir`; `TrayMenu.tsx:130` has a TS2322 `unknown`→`boolean` error. The build itself (esbuild via electron-vite) does not type-check.
+Known existing errors (don't mistake them for regressions): `tsconfig.node.json` reports TS6059 because `electron.vite.config.ts` is outside `rootDir`. The build itself (esbuild via electron-vite) does not type-check.
 
 ## Environment / secrets
 

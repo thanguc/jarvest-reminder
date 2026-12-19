@@ -1,6 +1,9 @@
-import { useState, useEffect, useRef, CSSProperties, Fragment } from 'react'
+import { useState, useEffect, useRef, Fragment, type KeyboardEvent } from 'react'
 import { AppConfig, HarvestProjectAssignment } from '../../shared/types'
 import NotificationShell from './NotificationShell'
+import { ArrowRightIcon, CalendarIcon, CheckIcon, LoaderIcon, PlusIcon, SearchIcon } from './Icons'
+import { AlertSlot, Banner, Button, CloseButton, FieldLabel, LoadingRow } from './ui'
+import { useFloatingList } from './useFloatingList'
 
 function todayString(): string {
   const d = new Date()
@@ -19,6 +22,8 @@ function formatDateDisplay(dateStr: string): string {
 }
 
 const CLOSE_DELAY_SECONDS = 5
+// Room above the shell for the search list to open upward (see useFloatingList).
+const SEARCH_LIST_RESERVE = 150
 
 type Step = 1 | 2 | 3 | 4
 
@@ -34,18 +39,18 @@ function Breadcrumb({
   disabled: boolean
 }): JSX.Element {
   return (
-    <div className="mb-3 text-xs leading-relaxed">
+    <div className="text-xs leading-relaxed">
       {items.map((item, idx) => (
         <Fragment key={item.step}>
-          {idx > 0 && (
-            <span className="mx-1 text-base text-gray-500 select-none">›</span>
-          )}
+          {idx > 0 && <span className="mx-1 text-base text-slate-500 select-none">›</span>}
+          {/* An inline span (not a <button>, which is inline-block) so a long label wraps across lines. */}
           <span
             role="button"
             tabIndex={disabled ? -1 : 0}
+            aria-disabled={disabled}
             onClick={() => !disabled && onNavigate(item.step)}
             onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !disabled) onNavigate(item.step) }}
-            className={`text-[#1558BC] text-sm hover:underline ${disabled ? 'text-gray-400 cursor-default' : 'cursor-pointer'}`}
+            className={`text-[13px] ${disabled ? 'text-slate-400 cursor-default' : 'text-[#1558BC] hover:underline cursor-pointer'}`}
           >
             {item.label}
           </span>
@@ -58,8 +63,8 @@ function Breadcrumb({
 // ── Searchable dropdown ───────────────────────────────────────────────────────
 //
 // The list is hidden until the input is focused. It is rendered as
-// position:fixed so it escapes the shell's overflow:hidden and can overlay
-// the header, the action bar, or anything else.
+// position:fixed (useFloatingList) so it escapes the shell's overflow:hidden
+// and can overlay the header, the action bar, or anything else.
 
 function SearchDropdown({
   search,
@@ -81,8 +86,8 @@ function SearchDropdown({
   autoFocus?: boolean
 }): JSX.Element {
   const [isOpen, setIsOpen] = useState(false)
-  const [listStyle, setListStyle] = useState<CSSProperties>({})
   const inputRef = useRef<HTMLInputElement>(null)
+  const listStyle = useFloatingList(inputRef, isOpen, items.length)
 
   // Auto-focus when step becomes active
   useEffect(() => {
@@ -93,41 +98,6 @@ function SearchDropdown({
     return undefined
   }, [autoFocus])
 
-  // Recompute position whenever items change or list opens, so that filtering
-  // down to fewer items can flip the direction (e.g. 1 result fits below).
-  useEffect(() => {
-    if (!isOpen || !inputRef.current) return
-    const rect = inputRef.current.getBoundingClientRect()
-    const LIST_H = 192
-    const GAP = 4
-    const ITEM_H = 36 // approximate px per list item
-    // Estimated rendered height: at least 40px (empty-state row), at most LIST_H
-    const estimatedH = Math.min(LIST_H, Math.max(items.length * ITEM_H, 40))
-    const spaceBelow = window.innerHeight - rect.bottom - GAP
-    const spaceAbove = rect.top - GAP
-
-    // Never resize the window — just pick the direction that fits.
-    if (spaceBelow >= estimatedH) {
-      setListStyle({
-        position: 'fixed',
-        top: rect.bottom + GAP,
-        left: rect.left,
-        width: rect.width,
-        maxHeight: LIST_H,
-        zIndex: 9999
-      })
-    } else {
-      setListStyle({
-        position: 'fixed',
-        bottom: window.innerHeight - rect.top + GAP,
-        left: rect.left,
-        width: rect.width,
-        maxHeight: Math.min(LIST_H, spaceAbove),
-        zIndex: 9999
-      })
-    }
-  }, [isOpen, items])
-
   const openList = (): void => setIsOpen(true)
 
   const closeList = (): void => {
@@ -137,13 +107,7 @@ function SearchDropdown({
   return (
     <div>
       <div className="relative">
-        <svg
-          className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none"
-          fill="none" viewBox="0 0 24 24" stroke="currentColor"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
+        <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 w-[15px] h-[15px] text-slate-400 pointer-events-none" />
         <input
           ref={inputRef}
           type="text"
@@ -152,31 +116,30 @@ function SearchDropdown({
           onFocus={openList}
           onBlur={closeList}
           placeholder={searchPlaceholder}
-          className="w-full text-sm border border-gray-300 rounded-md pl-7 pr-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#1558BC] focus:border-[#1558BC]"
+          className="w-full h-9 text-[13px] text-slate-900 placeholder:text-slate-400 border border-slate-200 rounded-lg pl-8 pr-2.5 bg-white focus:outline-none focus:border-[#1558BC] focus:ring-1 focus:ring-[#1558BC]"
         />
       </div>
       {isOpen && (
         <ul
           style={listStyle}
-          className="bg-white border border-gray-200 rounded-md shadow-lg overflow-y-auto"
+          className="p-1 bg-white border border-slate-200 rounded-lg shadow-[0_6px_16px_rgba(15,23,42,0.12)] overflow-y-auto"
         >
           {items.length === 0 ? (
-            <li className="px-3 py-2.5 text-sm text-gray-400 italic">{emptyText}</li>
+            <li className="px-2 py-[7px] text-[13px] text-slate-400 italic">{emptyText}</li>
           ) : (
             items.map((item) => {
               const isSelected = item.id === selectedId
               return (
                 <li
                   key={item.id}
+                  title={item.name}
                   onMouseDown={(e) => { e.preventDefault(); onSelect(item.id) }}
-                  className={`px-3 py-2 text-sm cursor-pointer flex items-center justify-between gap-2 hover:bg-blue-50 ${isSelected ? 'bg-blue-50 text-[#1558BC] font-medium' : 'text-gray-800'}`}
+                  className={`flex items-center gap-2 px-2 py-[7px] rounded-md text-[13px] cursor-pointer ${
+                    isSelected ? 'bg-[#1558BC]/[0.06] text-[#1558BC] font-medium' : 'text-slate-900 hover:bg-slate-50'
+                  }`}
                 >
-                  <span className="truncate">{item.name}</span>
-                  {isSelected && (
-                    <svg className="w-3.5 h-3.5 flex-shrink-0 text-[#1558BC]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                    </svg>
-                  )}
+                  <span className="flex-1 min-w-0 truncate">{item.name}</span>
+                  {isSelected && <CheckIcon className="w-3.5 h-3.5 text-[#1558BC]" />}
                 </li>
               )
             })
@@ -185,12 +148,6 @@ function SearchDropdown({
       )}
     </div>
   )
-}
-
-// ── Step label ────────────────────────────────────────────────────────────────
-
-function StepLabel({ text }: { text: string }): JSX.Element {
-  return <p className="text-xs font-medium text-gray-500 mb-1.5">{text}</p>
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
@@ -345,9 +302,33 @@ export default function DailyScrumNotification(): JSX.Element {
       setSaved(true)
       startCloseCountdown()
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Failed to log entry')
+      // Electron prefixes errors thrown in ipcMain.handle with
+      // "Error invoking remote method '<channel>': Error: " — strip it.
+      const message = err instanceof Error
+        ? err.message.replace(/^Error invoking remote method '[^']*':\s*(\w*Error:\s*)?/, '')
+        : ''
+      setSaveError(message || 'Failed to log entry')
       setSaving(false)
     }
+  }
+
+  // Keep project/task/notes and the date; start a fresh entry with a new time.
+  const handleLogAnother = (): void => {
+    if (closeCountdownRef.current) clearInterval(closeCountdownRef.current)
+    setCloseCountdown(null)
+    setSaved(false)
+    setSaving(false)
+    setSaveError('')
+    setMinutes(null)
+    setMinutesError('')
+    setTimeout(() => minutesRef.current?.focus(), 30)
+  }
+
+  // Enter in any step-4 field saves the entry.
+  const handleEnterToSave = (e: KeyboardEvent): void => {
+    if (e.key !== 'Enter' || isFormDisabled) return
+    e.preventDefault()
+    handleSave()
   }
 
   const handleClose = (): void => {
@@ -356,6 +337,7 @@ export default function DailyScrumNotification(): JSX.Element {
   }
 
   const isFormDisabled = saving || saved
+  const notWorkday = !!config && !isWorkday(selectedDate, config.schedule.workDays)
 
   // Breadcrumb items — one per completed step before the current one
   const breadcrumbItems: { label: string; step: Step }[] = []
@@ -369,58 +351,56 @@ export default function DailyScrumNotification(): JSX.Element {
     breadcrumbItems.push({ label: notes.trim() || 'No notes', step: 3 })
   }
 
+  const fieldBox = (hasError: boolean): string =>
+    `relative flex items-center h-9 rounded-lg border ${
+      hasError
+        ? 'border-red-500 bg-white'
+        : isFormDisabled
+          ? 'border-slate-200 bg-slate-50'
+          : 'border-slate-200 bg-white focus-within:border-[#1558BC] focus-within:ring-1 focus-within:ring-[#1558BC]'
+    }`
+  const inputClass =
+    'flex-1 min-w-0 h-full bg-transparent text-[13px] text-slate-900 focus:outline-none disabled:text-slate-400 disabled:cursor-not-allowed'
+
   return (
     <NotificationShell
-      title="Log Daily Scrum"
-      topReserve={step <= 2 ? 150 : 0}
+      title="Log daily scrum"
+      topReserve={step <= 2 ? SEARCH_LIST_RESERVE : 0}
       actions={
         <>
-          {closeCountdown !== null && (
-            <span className="text-xs text-gray-400 mr-auto">Closing in {closeCountdown}s…</span>
-          )}
-          <button
-            onClick={handleClose}
-            className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-200 rounded-md transition-colors"
-          >
-            Close
-          </button>
+          <CloseButton onClick={handleClose} countdown={closeCountdown} />
           {step === 3 && (
-            <button
-              onClick={() => setStep(4)}
-              className="px-4 py-1.5 text-sm bg-[#1558BC] text-white rounded-md hover:bg-[#0f4a9e] transition-colors font-medium"
-            >
+            <Button variant="primary" onClick={() => setStep(4)}>
               Next
-            </button>
+              <ArrowRightIcon className="w-3.5 h-3.5" />
+            </Button>
           )}
-          {step === 4 && (
-            <button
-              onClick={handleSave}
-              disabled={isFormDisabled}
-              className="px-4 py-1.5 text-sm bg-[#1558BC] text-white rounded-md hover:bg-[#0f4a9e] disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
-            >
-              {saved ? 'Saved!' : saving ? 'Saving…' : 'Save Entry'}
-            </button>
+          {step === 4 && saved && (
+            <Button variant="primary" onClick={handleLogAnother}>
+              <PlusIcon className="w-3.5 h-3.5" />
+              Log another
+            </Button>
+          )}
+          {step === 4 && !saved && (
+            <Button variant="primary" onClick={handleSave} disabled={isFormDisabled}>
+              {saving ? <LoaderIcon className="w-3.5 h-3.5" /> : <CheckIcon className="w-3.5 h-3.5" />}
+              {saving ? 'Saving…' : 'Save Entry'}
+            </Button>
           )}
         </>
       }
     >
       {loading ? (
-        <div className="flex items-center justify-center py-6">
-          <svg className="animate-spin h-5 w-5 text-[#1558BC]" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-          </svg>
-          <span className="ml-2 text-sm text-gray-500">Loading projects…</span>
-        </div>
+        <LoadingRow>Loading projects…</LoadingRow>
       ) : (
-        <div>
+        <>
           {breadcrumbItems.length > 0 && (
             <Breadcrumb items={breadcrumbItems} onNavigate={handleNavigate} disabled={isFormDisabled} />
           )}
 
           {step === 1 && (
-            <>
-              <StepLabel text="Choose a project" />
+            <div>
+              <FieldLabel>Project</FieldLabel>
               <SearchDropdown
                 search={projectSearch}
                 onSearchChange={setProjectSearch}
@@ -430,12 +410,12 @@ export default function DailyScrumNotification(): JSX.Element {
                 searchPlaceholder="Search projects…"
                 emptyText="No projects found"
               />
-            </>
+            </div>
           )}
 
           {step === 2 && (
-            <>
-              <StepLabel text="Choose a task" />
+            <div>
+              <FieldLabel>Task</FieldLabel>
               <SearchDropdown
                 search={taskSearch}
                 onSearchChange={setTaskSearch}
@@ -445,31 +425,29 @@ export default function DailyScrumNotification(): JSX.Element {
                 searchPlaceholder="Search tasks…"
                 emptyText="No tasks found"
               />
-            </>
+            </div>
           )}
 
           {step === 3 && (
-            <>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">
-                Notes <span className="font-normal text-gray-400">(optional)</span>
-              </label>
+            <div>
+              <FieldLabel hint="(optional)">Notes</FieldLabel>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Add a note for this scrum entry (optional)…"
+                placeholder="Add a note for this scrum entry…"
                 rows={3}
-                className="w-full text-sm border border-gray-300 rounded-md px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#1558BC] focus:border-[#1558BC] resize-none"
+                className="w-full text-[13px] text-slate-900 placeholder:text-slate-400 border border-slate-200 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:border-[#1558BC] focus:ring-1 focus:ring-[#1558BC] resize-none"
               />
-            </>
+            </div>
           )}
 
           {step === 4 && (
             <>
-              <div className="flex gap-3 mb-3">
+              <div className="flex gap-3" onKeyDown={handleEnterToSave}>
                 {/* Date field */}
-                <div className="w-1/2 min-w-0">
-                  <label className="block text-xs font-medium text-gray-500 mb-1.5">Date</label>
-                  <div className="relative border border-gray-300 rounded-md focus-within:ring-1 focus-within:ring-[#1558BC] focus-within:border-[#1558BC]">
+                <div className="flex-1 min-w-0">
+                  <FieldLabel>Date</FieldLabel>
+                  <div className={`gap-2 px-2.5 ${fieldBox(!!dateError)}`}>
                     <input
                       type="text"
                       value={dateText}
@@ -480,40 +458,18 @@ export default function DailyScrumNotification(): JSX.Element {
                       }}
                       placeholder="dd/MM/yyyy"
                       disabled={isFormDisabled}
-                      className="w-full text-sm px-2.5 pr-14 py-2 rounded-md focus:outline-none bg-transparent disabled:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-400"
+                      className={inputClass}
                     />
-                    {/* Error / warning icon — left of calendar button */}
-                    {dateError ? (
-                      <div className="absolute right-8 top-1/2 -translate-y-1/2 group pointer-events-auto">
-                        <svg className="w-4 h-4 text-red-500 cursor-pointer" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                        </svg>
-                        <div className="absolute bottom-full right-0 mb-1.5 hidden group-hover:block z-50 pointer-events-none whitespace-nowrap bg-red-600 text-white text-xs rounded px-2 py-1 shadow-lg">
-                          {dateError}
-                        </div>
-                      </div>
-                    ) : config && !isWorkday(selectedDate, config.schedule.workDays) && (
-                      <div className="absolute right-8 top-1/2 -translate-y-1/2 group pointer-events-auto">
-                        <svg className="w-4 h-4 text-amber-500 cursor-pointer" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                        </svg>
-                        <div className="absolute bottom-full right-0 mb-1.5 hidden group-hover:block z-50 pointer-events-none whitespace-nowrap bg-amber-600 text-white text-xs rounded px-2 py-1 shadow-lg">
-                          This date is not a work day
-                        </div>
-                      </div>
-                    )}
-                    {/* Calendar button */}
+                    <AlertSlot error={dateError || undefined} warning={notWorkday ? 'This date is not a work day' : undefined} />
                     <button
                       type="button"
                       tabIndex={-1}
-                      onClick={() => (hiddenDateRef.current as any)?.showPicker?.()}
+                      onClick={() => hiddenDateRef.current?.showPicker?.()}
                       disabled={isFormDisabled}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 disabled:cursor-not-allowed disabled:hover:text-gray-400"
+                      className="shrink-0 text-slate-500 hover:text-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed"
+                      aria-label="Pick a date"
                     >
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
+                      <CalendarIcon className="w-[15px] h-[15px]" />
                     </button>
                     {/* Hidden native date input — provides the picker popup */}
                     <input
@@ -527,57 +483,39 @@ export default function DailyScrumNotification(): JSX.Element {
                   </div>
                 </div>
 
-                {/* Time spent field */}
-                <div className="w-1/2 min-w-0">
-                  <label className="block text-xs font-medium text-gray-500 mb-1.5">
-                    Spent Time
-                  </label>
-                  <div className="flex border border-gray-300 rounded-md focus-within:ring-1 focus-within:ring-[#1558BC] focus-within:border-[#1558BC]">
-                    <div className="relative flex-1 min-w-0">
-                      <input
-                        ref={minutesRef}
-                        type="number"
-                        min={0}
-                        value={minutes ?? ''}
-                        onChange={(e) => {
-                          setMinutes(e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10) || 0))
-                          setMinutesError('')
-                        }}
-                        disabled={isFormDisabled}
-                        className="w-full text-sm rounded-l-md px-2.5 py-2 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-400"
-                      />
-                      {minutesError && (
-                        <div className="absolute right-2 top-1/2 -translate-y-1/2 group pointer-events-auto">
-                          <svg className="w-4 h-4 text-red-500 cursor-pointer" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                          </svg>
-                          <div className="absolute bottom-full right-0 mb-1.5 hidden group-hover:block z-50 pointer-events-none whitespace-nowrap bg-red-600 text-white text-xs rounded px-2 py-1 shadow-lg">
-                            {minutesError}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    <span className="flex items-center px-2.5 text-sm text-gray-500 bg-gray-50 border-l border-gray-300 rounded-r-md select-none">
-                      minutes
+                {/* Time spent field. The border sits on the wrapper (outside the suffix's
+                    background), so it renders with one even width all the way round. */}
+                <div className="flex-1 min-w-0">
+                  <FieldLabel>Spent time</FieldLabel>
+                  <div className={`pl-2.5 gap-2 ${fieldBox(!!minutesError)}`}>
+                    <input
+                      ref={minutesRef}
+                      type="number"
+                      min={0}
+                      value={minutes ?? ''}
+                      onChange={(e) => {
+                        setMinutes(e.target.value === '' ? null : Math.max(0, parseInt(e.target.value, 10) || 0))
+                        setMinutesError('')
+                      }}
+                      disabled={isFormDisabled}
+                      className={`${inputClass} [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
+                    />
+                    <AlertSlot error={minutesError || undefined} />
+                    <span className="self-stretch flex items-center px-2.5 text-xs text-slate-500 bg-slate-50 border-l border-slate-200 rounded-r-[7px] select-none">
+                      min
                     </span>
                   </div>
                 </div>
               </div>
               {saved && selectedProject && selectedTask && (
-                <div className="mt-3 bg-green-50 border border-green-200 rounded-md p-2.5">
-                  <p className="text-xs text-green-700">
-                    Logged {minutes}m to <strong>{selectedProject.project.name}</strong> / <strong>{selectedTask.name}</strong>
-                  </p>
-                </div>
+                <Banner tone="success">
+                  Logged {minutes}m to <strong>{selectedProject.project.name}</strong> / <strong>{selectedTask.name}</strong>
+                </Banner>
               )}
-              {saveError && (
-                <div className="mt-3 bg-red-50 border border-red-200 rounded-md p-2.5">
-                  <p className="text-xs text-red-700">{saveError}</p>
-                </div>
-              )}
+              {saveError && <Banner tone="error">{saveError}</Banner>}
             </>
           )}
-        </div>
+        </>
       )}
     </NotificationShell>
   )

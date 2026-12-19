@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { AppConfig, HarvestTimeEntry } from '../../shared/types'
 import NotificationShell from './NotificationShell'
+import { CheckIcon, MoonIcon, SquareIcon } from './Icons'
+import { Banner, Button, CloseButton, CountdownStatus, LoadingRow, Message } from './ui'
 
 const AUTO_STOP_SECONDS = 60
 const CLOSE_DELAY_SECONDS = 5
@@ -110,90 +112,79 @@ export default function EndOfDayRunning(): JSX.Element {
     return `${h}h ${m}m`
   }
 
+  const status =
+    entry && countdown > 0 && !stopping && !stopped ? (
+      <CountdownStatus>Auto-stop in {countdown}s</CountdownStatus>
+    ) : null
+
   return (
     <NotificationShell
-      title="Timer Still Running"
+      title="Timer still running"
+      status={status}
       actions={
         <>
-          {closeCountdown !== null ? (
-            <span className="text-xs text-gray-400 mr-auto">
-              Closing in {closeCountdown}s…
-            </span>
-          ) : countdown > 0 && !stopping && (
-            <span className="text-xs text-gray-400 mr-auto">
-              Auto-stop in {countdown}s
-            </span>
-          )}
-          <button
-            onClick={handleDismiss}
-            className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-200 rounded-md transition-colors"
-          >
-            Dismiss
-          </button>
-          <button
-            onClick={handleStopTimer}
-            disabled={stopping || stopped || !entry}
-            className="px-4 py-1.5 text-sm bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
-          >
+          <CloseButton onClick={handleDismiss} countdown={closeCountdown} label={stopped ? 'Close' : 'Dismiss'} />
+          <Button variant="danger" onClick={handleStopTimer} disabled={stopping || stopped || !entry}>
+            {stopped ? <CheckIcon className="w-3.5 h-3.5" /> : <SquareIcon className="w-3.5 h-3.5" />}
             {stopping ? 'Stopping…' : stopped ? 'Stopped' : 'Stop Timer'}
-          </button>
+          </Button>
         </>
       }
     >
       {loading ? (
-        <div className="flex items-center justify-center py-8">
-          <svg className="animate-spin h-5 w-5 text-[#1558BC]" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-          </svg>
-        </div>
-      ) : error ? (
-        <div className="bg-red-50 border border-red-200 rounded-md p-3">
-          <p className="text-xs text-red-700">{error}</p>
-        </div>
-      ) : entry ? (
-        <div className="space-y-3">
-          <div className="bg-amber-50 border border-amber-200 rounded-md p-3">
-            <p className="text-sm text-amber-800">
-              It's the end of your work day{config && (
-                <>
-                  {' '}(
-                  <button
-                    onClick={() => window.jarvest.openSettings('reminder')}
-                    className="underline hover:text-amber-600 transition-colors"
-                  >
-                    {formatTime(config.schedule.workStartHour, config.schedule.workStartMinute)} – {formatTime(config.schedule.workEndHour, config.schedule.workEndMinute)}
-                  </button>
-                  )
-                </>
-              )} but you still have a timer running.
-            </p>
-          </div>
+        <LoadingRow>Loading your timer…</LoadingRow>
+      ) : !entry && !error ? (
+        <Message>No running timer found.</Message>
+      ) : (
+        <>
+          {entry && (
+            <>
+              <Banner tone="warning" icon={<MoonIcon className="w-4 h-4 mt-px text-orange-700" />}>
+                <p className="text-[13px] font-semibold text-orange-800">Your work day has ended</p>
+                <p className="mt-0.5 text-orange-800">
+                  {config && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => window.jarvest.openSettings('reminder')}
+                        className="font-medium text-orange-700 underline hover:text-orange-600 transition-colors"
+                        title="Change work hours"
+                      >
+                        {formatTime(config.schedule.workStartHour, config.schedule.workStartMinute)} – {formatTime(config.schedule.workEndHour, config.schedule.workEndMinute)}
+                      </button>
+                      {' · '}
+                    </>
+                  )}
+                  but a timer is still running.
+                </p>
+              </Banner>
 
-          <div className="bg-gray-50 rounded-md p-3">
-            <div className="flex items-start justify-between">
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-800 truncate">
-                  {entry.project.name}
-                </p>
-                <p className="text-xs text-gray-500 truncate mt-0.5">
-                  {entry.notes || entry.task.name}
-                </p>
-              </div>
-              <div className="ml-3 text-right flex-shrink-0">
-                <p className="text-lg font-bold text-[#1558BC]">
-                  {formatHours(entry.hours)}
-                </p>
-                <div className="flex items-center gap-1 text-xs text-[#1558BC]">
-                  <span className="w-1.5 h-1.5 bg-[#1558BC] rounded-full animate-pulse" />
-                  Running
+              <div className="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50">
+                <div className="flex-1 min-w-0">
+                  <p className="text-[13px] font-semibold text-slate-900 truncate">{entry.project.name}</p>
+                  <p className="mt-0.5 text-xs text-slate-500 truncate">{entry.notes || entry.task.name}</p>
+                </div>
+                <div className="shrink-0 flex flex-col items-end gap-0.5">
+                  <p className={`text-lg font-bold leading-tight ${stopped ? 'text-slate-500' : 'text-[#1558BC]'}`}>
+                    {formatHours(entry.hours)}
+                  </p>
+                  {stopped ? (
+                    <span className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                      <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                      Stopped
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1.5 text-[11px] font-medium text-green-600">
+                      <span className="w-1.5 h-1.5 rounded-full bg-green-600 animate-pulse" />
+                      Running
+                    </span>
+                  )}
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <p className="text-sm text-gray-500 text-center py-4">No running timer found.</p>
+            </>
+          )}
+          {error && <Banner tone="error">{error}</Banner>}
+        </>
       )}
     </NotificationShell>
   )

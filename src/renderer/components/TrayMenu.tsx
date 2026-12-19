@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { TrayMenuState } from '../../shared/types'
+import ExternalLinkIcon from './ExternalLinkIcon'
+
+// `external` marks items that open a page in the browser (shows an icon).
+type SubmenuItem = { label: string; action: string; disabled?: boolean; external?: boolean }
 
 const MENU_MAIN_WIDTH = 220
 const MENU_SUBMENU_WIDTH = 160
@@ -8,9 +12,9 @@ const SHADOW_BLEED = 20
 
 type ActiveSubmenu = 'status' | 'more' | null
 
-function buildStatusSubmenuItems(state: TrayMenuState): { label: string; action: string }[] {
+function buildStatusSubmenuItems(state: TrayMenuState): SubmenuItem[] {
   const { state: s, ticketKey } = state
-  const items: { label: string; action: string }[] = []
+  const items: SubmenuItem[] = []
   if (s === 'not-authorized') {
     items.push({ label: 'Authorize', action: 'authorize' })
   } else if (s === 'offline') {
@@ -19,16 +23,16 @@ function buildStatusSubmenuItems(state: TrayMenuState): { label: string; action:
     items.push({ label: 'Start Timer', action: 'start-timer' })
     items.push({ label: 'Go Offline', action: 'go-offline' })
   } else if (s === 'running') {
-    if (ticketKey) items.push({ label: `Browse ${ticketKey}`, action: 'browse-ticket' })
+    if (ticketKey) items.push({ label: `Browse ${ticketKey}`, action: 'browse-ticket', external: true })
     items.push({ label: 'Stop Timer', action: 'stop-timer' })
     items.push({ label: 'Go Offline', action: 'go-offline' })
   }
   return items
 }
 
-function buildMoreSubmenuItems(): { label: string; action: string; disabled?: boolean }[] {
+function buildMoreSubmenuItems(): SubmenuItem[] {
   return [
-    { label: 'Go to Harvest', action: 'go-to-harvest' },
+    { label: 'Go to Harvest', action: 'go-to-harvest', external: true },
     { label: 'Log daily scrum entry', action: 'log-daily-scrum' },
     { label: 'Submit timesheet', action: 'submit-timesheet', disabled: true }
   ]
@@ -99,7 +103,7 @@ export default function TrayMenu(): JSX.Element {
   const statusSubmenuItems = buildStatusSubmenuItems(state)
   const moreSubmenuItems = buildMoreSubmenuItems()
   const hasStatusSubmenu = statusSubmenuItems.length > 0
-  const showMore = isAuthorized && s !== 'offline'
+  const showMore = isAuthorized
 
   const currentSubmenuItems =
     activeSubmenu === 'status' ? statusSubmenuItems :
@@ -127,11 +131,12 @@ export default function TrayMenu(): JSX.Element {
           {currentSubmenuItems.map((item) => (
             <button
               key={item.action}
-              disabled={'disabled' in item && item.disabled}
-              className="w-full text-left px-3 py-[5px] text-[13px] text-gray-800 hover:bg-gray-100 active:bg-gray-200 cursor-default leading-5 whitespace-nowrap disabled:text-gray-400 disabled:hover:bg-transparent disabled:cursor-not-allowed"
-              onClick={() => !('disabled' in item && item.disabled) && act(item.action)}
+              disabled={item.disabled}
+              className="w-full text-left px-3 py-[5px] text-[13px] text-gray-800 hover:bg-gray-100 active:bg-gray-200 cursor-default leading-5 whitespace-nowrap flex items-center justify-between gap-2 disabled:text-gray-400 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+              onClick={() => !item.disabled && act(item.action)}
             >
-              {item.label}
+              <span className="truncate">{item.label}</span>
+              {item.external && <ExternalLinkIcon className="w-3 h-3 text-gray-400" />}
             </button>
           ))}
         </div>
