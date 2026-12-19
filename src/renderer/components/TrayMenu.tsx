@@ -99,7 +99,7 @@ export default function TrayMenu(): JSX.Element {
   const statusSubmenuItems = buildStatusSubmenuItems(state)
   const moreSubmenuItems = buildMoreSubmenuItems()
   const hasStatusSubmenu = statusSubmenuItems.length > 0
-  const showMore = isAuthorized && s !== 'offline'
+  const showMore = isAuthorized
 
   const currentSubmenuItems =
     activeSubmenu === 'status' ? statusSubmenuItems :
