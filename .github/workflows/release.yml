@@ -25,6 +25,21 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Require new release notes
+        if: steps.version.outputs.skip != 'true'
+        shell: bash
+        run: |
+          NOTES=resources/release-notes.md
+          if [ ! -s "$NOTES" ]; then
+            echo "::error::$NOTES is missing or empty. Write the release notes in the version bump commit."
+            exit 1
+          fi
+          VERSION=$(node -p "require('./package.json').version")
+          if ! grep -qF "$VERSION" "$NOTES"; then
+            echo "::error::$NOTES does not mention $VERSION, so it is probably the previous release's notes. Rewrite it (heading: ### What's new in $VERSION) in the version bump commit."
+            exit 1
+          fi
+
       - uses: actions/setup-node@v4
         if: steps.version.outputs.skip != 'true'
         with:

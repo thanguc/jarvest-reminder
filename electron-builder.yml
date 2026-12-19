@@ -5,6 +5,9 @@ publish:
   owner: thanguc
   repo: jarvest-reminder
   releaseType: release
+# Body of the GitHub release, which is also the "What's new" text in Settings.
+releaseInfo:
+  releaseNotesFile: resources/release-notes.md
 directories:
   buildResources: resources
   output: dist
