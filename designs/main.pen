@@ -14241,7 +14241,7 @@
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "This week · Mon – Sun"
+                          "content": "This week"
                         }
                       ]
                     },
@@ -14279,7 +14279,7 @@
                   "name": "Totals Row",
                   "width": "fill_container",
                   "gap": 8,
-                  "alignItems": "end",
+                  "alignItems": "center",
                   "children": [
                     {
                       "type": "frame",
@@ -14352,16 +14352,6 @@
                               "content": "Not submitted"
                             }
                           ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "U7bzt",
-                          "name": "Billable Label",
-                          "fill": "$muted",
-                          "fontFamily": "Inter",
-                          "fontSize": 12,
-                          "fontWeight": "normal",
-                          "content": "Billable 34h 30m"
                         }
                       ]
                     }
@@ -14945,7 +14935,7 @@
                           "name": "Internal Swatch",
                           "width": 4,
                           "height": 28,
-                          "fill": "$faint",
+                          "fill": "$green",
                           "cornerRadius": 2
                         },
                         {
@@ -14974,7 +14964,7 @@
                               "fontFamily": "Inter",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "Meetings · Non-billable"
+                              "content": "Meetings"
                             }
                           ]
                         },
@@ -15018,17 +15008,56 @@
                       "fill": "$orange"
                     },
                     {
-                      "type": "text",
-                      "id": "AqI2o",
-                      "name": "Notice Text",
+                      "type": "frame",
+                      "id": "Z5yFKf",
+                      "name": "Notice Body",
                       "width": "fill_container",
-                      "fill": "#334155",
-                      "fontFamily": "Inter",
-                      "fontSize": 12,
-                      "fontWeight": "normal",
-                      "lineHeight": 1.4,
-                      "content": "Tue and Fri are under your 8h work day. Submitting notifies your approvers; entries lock once approved.",
-                      "textGrowth": "fixed-width"
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "AqI2o",
+                          "name": "Notice Text",
+                          "width": "fill_container",
+                          "fill": "#334155",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.4,
+                          "content": "Tue and Fri are under your 8h work day.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SukY8",
+                          "name": "Notice Link",
+                          "gap": 4,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lkcb3",
+                              "name": "Notice Link Label",
+                              "fill": "#C2410C",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "600",
+                              "content": "Fix these days in Harvest before submitting"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "dumlS",
+                              "name": "Notice Link Icon",
+                              "width": 12,
+                              "height": 12,
+                              "library": "lucide",
+                              "icon": "external-link",
+                              "fill": "#C2410C"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -15328,7 +15357,7 @@
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "This week · Mon – Sun"
+                          "content": "This week"
                         }
                       ]
                     },
@@ -15366,7 +15395,7 @@
                   "name": "Totals Row",
                   "width": "fill_container",
                   "gap": 8,
-                  "alignItems": "end",
+                  "alignItems": "center",
                   "children": [
                     {
                       "type": "frame",
@@ -15439,16 +15468,6 @@
                               "content": "Not submitted"
                             }
                           ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "NW6aD",
-                          "name": "Billable Label",
-                          "fill": "$muted",
-                          "fontFamily": "Inter",
-                          "fontSize": 12,
-                          "fontWeight": "normal",
-                          "content": "Billable 34h 30m"
                         }
                       ]
                     }
@@ -16032,7 +16051,7 @@
                           "name": "Internal Swatch",
                           "width": 4,
                           "height": 28,
-                          "fill": "$faint",
+                          "fill": "$green",
                           "cornerRadius": 2
                         },
                         {
@@ -16061,7 +16080,7 @@
                               "fontFamily": "Inter",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "Meetings · Non-billable"
+                              "content": "Meetings"
                             }
                           ]
                         },
@@ -16415,7 +16434,7 @@
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "This week · Mon – Sun"
+                          "content": "This week"
                         }
                       ]
                     },
@@ -16453,7 +16472,7 @@
                   "name": "Totals Row",
                   "width": "fill_container",
                   "gap": 8,
-                  "alignItems": "end",
+                  "alignItems": "center",
                   "children": [
                     {
                       "type": "frame",
@@ -16526,16 +16545,6 @@
                               "content": "Not submitted"
                             }
                           ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "Q4iVX",
-                          "name": "Billable Label",
-                          "fill": "$muted",
-                          "fontFamily": "Inter",
-                          "fontSize": 12,
-                          "fontWeight": "normal",
-                          "content": "Billable 34h 30m"
                         }
                       ]
                     }
@@ -17119,7 +17128,7 @@
                           "name": "Internal Swatch",
                           "width": 4,
                           "height": 28,
-                          "fill": "$faint",
+                          "fill": "$green",
                           "cornerRadius": 2
                         },
                         {
@@ -17148,7 +17157,7 @@
                               "fontFamily": "Inter",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "Meetings · Non-billable"
+                              "content": "Meetings"
                             }
                           ]
                         },
@@ -17192,17 +17201,56 @@
                       "fill": "$orange"
                     },
                     {
-                      "type": "text",
-                      "id": "ndXGv",
-                      "name": "Notice Text",
+                      "type": "frame",
+                      "id": "k34mN",
+                      "name": "Notice Body",
                       "width": "fill_container",
-                      "fill": "#334155",
-                      "fontFamily": "Inter",
-                      "fontSize": 12,
-                      "fontWeight": "normal",
-                      "lineHeight": 1.4,
-                      "content": "Tue and Fri are under your 8h work day. Submitting notifies your approvers; entries lock once approved.",
-                      "textGrowth": "fixed-width"
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ndXGv",
+                          "name": "Notice Text",
+                          "width": "fill_container",
+                          "fill": "#334155",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.4,
+                          "content": "Tue and Fri are under your 8h work day.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SXewh",
+                          "name": "Notice Link",
+                          "gap": 4,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "bGGl6",
+                              "name": "Notice Link Label",
+                              "fill": "#C2410C",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "600",
+                              "content": "Fix these days in Harvest before submitting"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "WQIQA",
+                              "name": "Notice Link Icon",
+                              "width": 12,
+                              "height": 12,
+                              "library": "lucide",
+                              "icon": "external-link",
+                              "fill": "#C2410C"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -17504,7 +17552,7 @@
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "This week · Mon – Sun"
+                          "content": "This week"
                         }
                       ]
                     },
@@ -17542,7 +17590,7 @@
                   "name": "Totals Row",
                   "width": "fill_container",
                   "gap": 8,
-                  "alignItems": "end",
+                  "alignItems": "center",
                   "children": [
                     {
                       "type": "frame",
@@ -17615,16 +17663,6 @@
                               "content": "Awaiting approval"
                             }
                           ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "KpXJq",
-                          "name": "Billable Label",
-                          "fill": "$muted",
-                          "fontFamily": "Inter",
-                          "fontSize": 12,
-                          "fontWeight": "normal",
-                          "content": "Billable 34h 30m"
                         }
                       ]
                     }
@@ -18208,7 +18246,7 @@
                           "name": "Internal Swatch",
                           "width": 4,
                           "height": 28,
-                          "fill": "$faint",
+                          "fill": "$green",
                           "cornerRadius": 2
                         },
                         {
@@ -18237,7 +18275,7 @@
                               "fontFamily": "Inter",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "Meetings · Non-billable"
+                              "content": "Meetings"
                             }
                           ]
                         },
@@ -18591,7 +18629,7 @@
                           "fontFamily": "Inter",
                           "fontSize": 11,
                           "fontWeight": "normal",
-                          "content": "This week · Mon – Sun"
+                          "content": "This week"
                         }
                       ]
                     },
@@ -18629,7 +18667,7 @@
                   "name": "Totals Row",
                   "width": "fill_container",
                   "gap": 8,
-                  "alignItems": "end",
+                  "alignItems": "center",
                   "children": [
                     {
                       "type": "frame",
@@ -18702,16 +18740,6 @@
                               "content": "Not submitted"
                             }
                           ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "fBhGS",
-                          "name": "Billable Label",
-                          "fill": "$muted",
-                          "fontFamily": "Inter",
-                          "fontSize": 12,
-                          "fontWeight": "normal",
-                          "content": "Billable 34h 30m"
                         }
                       ]
                     }
@@ -19295,7 +19323,7 @@
                           "name": "Internal Swatch",
                           "width": 4,
                           "height": 28,
-                          "fill": "$faint",
+                          "fill": "$green",
                           "cornerRadius": 2
                         },
                         {
@@ -19324,7 +19352,7 @@
                               "fontFamily": "Inter",
                               "fontSize": 11,
                               "fontWeight": "normal",
-                              "content": "Meetings · Non-billable"
+                              "content": "Meetings"
                             }
                           ]
                         },
@@ -19474,6 +19502,1176 @@
                   ]
                 }
               ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "x2iUUs",
+          "x": 2300,
+          "y": 3773,
+          "name": "Notification – Submit Timesheet (long name hover)",
+          "width": 400,
+          "effect": {
+            "type": "shadow",
+            "shadowType": "outer",
+            "color": "#0F172A26",
+            "offset": {
+              "x": 0,
+              "y": 12
+            },
+            "blur": 32
+          },
+          "stroke": "$line",
+          "strokeWidth": 1,
+          "fill": "#FFFFFF",
+          "cornerRadius": 10,
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "p5qxF",
+              "name": "Header",
+              "width": "fill_container",
+              "height": 48,
+              "fill": {
+                "type": "gradient",
+                "gradientType": "linear",
+                "enabled": true,
+                "rotation": 270,
+                "size": {
+                  "height": 1
+                },
+                "colors": [
+                  {
+                    "color": "#F27A20",
+                    "position": 0
+                  },
+                  {
+                    "color": "#1558BC",
+                    "position": 1
+                  }
+                ]
+              },
+              "gap": 10,
+              "padding": [
+                0,
+                10,
+                0,
+                14
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "FSmpb",
+                  "name": "Logo Tile",
+                  "width": 26,
+                  "height": 26,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "assets/logo.png",
+                    "mode": "cover"
+                  },
+                  "cornerRadius": 4.9
+                },
+                {
+                  "type": "frame",
+                  "id": "s4czNm",
+                  "name": "Header Titles",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 1,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "AB2AN",
+                      "name": "Header Title",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "Submit timesheet"
+                    },
+                    {
+                      "type": "text",
+                      "id": "urzuj",
+                      "name": "Header Subtitle",
+                      "fill": "#FFFFFFCC",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "Jarvest Reminder"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n1NgGD",
+                  "name": "Settings Button",
+                  "width": 28,
+                  "height": 28,
+                  "fill": "#FFFFFF1F",
+                  "cornerRadius": 6,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "WfusV",
+                      "name": "Settings Icon",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "settings",
+                      "fill": "#FFFFFF"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "i41Zc",
+              "name": "Body",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "padding": [
+                14,
+                16,
+                16,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "SLfRh",
+                  "name": "Week Row",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "j1cpJI",
+                      "name": "Prev Week Button",
+                      "width": 28,
+                      "height": 28,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 7,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "lIwOI",
+                          "name": "Prev Week Button Icon",
+                          "width": 16,
+                          "height": 16,
+                          "library": "lucide",
+                          "icon": "chevron-left",
+                          "fill": "#334155"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "SF24z",
+                      "name": "Week Label Group",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 1,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "FQiKJ",
+                          "name": "Week Range",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "14 – 20 Dec 2026"
+                        },
+                        {
+                          "type": "text",
+                          "id": "r4KY3J",
+                          "name": "Week Caption",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "This week"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BPJtj",
+                      "name": "Next Week Button",
+                      "opacity": 0.4,
+                      "width": 28,
+                      "height": 28,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 7,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "dS3U6",
+                          "name": "Next Week Button Icon",
+                          "width": 16,
+                          "height": 16,
+                          "library": "lucide",
+                          "icon": "chevron-right",
+                          "fill": "#334155"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xG6G1",
+                  "name": "Totals Row",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "R8tek",
+                      "name": "Total Group",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bM2f4",
+                          "name": "Total Label",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "500",
+                          "content": "Total tracked"
+                        },
+                        {
+                          "type": "text",
+                          "id": "uxFb1",
+                          "name": "Total Hours",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 28,
+                          "fontWeight": "700",
+                          "letterSpacing": -0.5,
+                          "content": "38h 45m"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p4EXhX",
+                      "name": "Total Meta",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "alignItems": "end",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "WFo6j",
+                          "name": "Status Pill",
+                          "fill": "#F1F5F9",
+                          "cornerRadius": 999,
+                          "gap": 5,
+                          "padding": [
+                            3,
+                            8
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "ellipse",
+                              "id": "if9MO",
+                              "name": "Status Dot",
+                              "width": 6,
+                              "height": 6,
+                              "fill": "$faint"
+                            },
+                            {
+                              "type": "text",
+                              "id": "OY10u",
+                              "name": "Status Label",
+                              "fill": "#475569",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "600",
+                              "content": "Not submitted"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ctqQS",
+                  "name": "Day Bars",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$soft",
+                  "cornerRadius": 8,
+                  "gap": 6,
+                  "padding": [
+                    10,
+                    10,
+                    8,
+                    10
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "VTpGZ",
+                      "name": "Mon Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "WWVDR",
+                          "name": "Mon Hours",
+                          "fill": "#334155",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600",
+                          "content": "8h"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "s6C2J",
+                          "name": "Mon Track",
+                          "width": "fill_container",
+                          "height": 44,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "HE5Ht",
+                              "name": "Mon Bar",
+                              "width": 24,
+                              "height": 41,
+                              "fill": "$blue",
+                              "cornerRadius": [
+                                4,
+                                4,
+                                2,
+                                2
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "XO8YI",
+                          "name": "Mon Label",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "Mon"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BTP31",
+                      "name": "Tue Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "HKHdq",
+                          "name": "Tue Hours",
+                          "fill": "$orange",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600",
+                          "content": "7h 45"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fBlxi",
+                          "name": "Tue Track",
+                          "width": "fill_container",
+                          "height": 44,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "CLDWj",
+                              "name": "Tue Bar",
+                              "width": 24,
+                              "height": 40,
+                              "fill": "$orange",
+                              "cornerRadius": [
+                                4,
+                                4,
+                                2,
+                                2
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "epMox",
+                          "name": "Tue Label",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "Tue"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "umavV",
+                      "name": "Wed Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "BnGQL",
+                          "name": "Wed Hours",
+                          "fill": "#334155",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600",
+                          "content": "8h 15"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Qhrbs",
+                          "name": "Wed Track",
+                          "width": "fill_container",
+                          "height": 44,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "q8UGmr",
+                              "name": "Wed Bar",
+                              "width": 24,
+                              "height": 43,
+                              "fill": "$blue",
+                              "cornerRadius": [
+                                4,
+                                4,
+                                2,
+                                2
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "znRTW",
+                          "name": "Wed Label",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "Wed"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "nFjsx",
+                      "name": "Thu Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Y7nIN0",
+                          "name": "Thu Hours",
+                          "fill": "#334155",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600",
+                          "content": "8h"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "kTO4j",
+                          "name": "Thu Track",
+                          "width": "fill_container",
+                          "height": 44,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "nq36I",
+                              "name": "Thu Bar",
+                              "width": 24,
+                              "height": 41,
+                              "fill": "$blue",
+                              "cornerRadius": [
+                                4,
+                                4,
+                                2,
+                                2
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "n1AufI",
+                          "name": "Thu Label",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "Thu"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ihT86",
+                      "name": "Fri Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "EESmq",
+                          "name": "Fri Hours",
+                          "fill": "$orange",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600",
+                          "content": "6h 45"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "YZzfH",
+                          "name": "Fri Track",
+                          "width": "fill_container",
+                          "height": 44,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "rj3pS",
+                              "name": "Fri Bar",
+                              "width": 24,
+                              "height": 35,
+                              "fill": "$orange",
+                              "cornerRadius": [
+                                4,
+                                4,
+                                2,
+                                2
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "u7RNj2",
+                          "name": "Fri Label",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "Fri"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mJb81",
+                      "name": "Sat Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "wQnci",
+                          "name": "Sat Hours",
+                          "fill": "$faint",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600",
+                          "content": "–"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jFvS8",
+                          "name": "Sat Track",
+                          "width": "fill_container",
+                          "height": 44,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "F77bv",
+                              "name": "Sat Bar",
+                              "width": 24,
+                              "height": 3,
+                              "fill": "$line",
+                              "cornerRadius": [
+                                4,
+                                4,
+                                2,
+                                2
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "ml9UD",
+                          "name": "Sat Label",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "Sat"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "B2Hr8p",
+                      "name": "Sun Column",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "sIEIs",
+                          "name": "Sun Hours",
+                          "fill": "$faint",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600",
+                          "content": "–"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cQ8wp",
+                          "name": "Sun Track",
+                          "width": "fill_container",
+                          "height": 44,
+                          "layout": "vertical",
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "cPKo0",
+                              "name": "Sun Bar",
+                              "width": 24,
+                              "height": 3,
+                              "fill": "$line",
+                              "cornerRadius": [
+                                4,
+                                4,
+                                2,
+                                2
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "IThQK",
+                          "name": "Sun Label",
+                          "fill": "$muted",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "Sun"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "e5IU8H",
+                  "name": "Project List",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "l0KPv4",
+                      "name": "Jarvest Reminder Row",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 10,
+                      "padding": [
+                        8,
+                        2
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "kuMoR",
+                          "name": "Jarvest Reminder Swatch",
+                          "width": 4,
+                          "height": 28,
+                          "fill": "$blue",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "frame",
+                          "id": "G2ieU",
+                          "name": "Jarvest Reminder Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "x8w64",
+                              "name": "Jarvest Reminder Name",
+                              "fill": "$ink",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600",
+                              "content": "Jarvest Reminder"
+                            },
+                            {
+                              "type": "text",
+                              "id": "a2FUz",
+                              "name": "Jarvest Reminder Task",
+                              "fill": "$muted",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "Gosei · Development"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "zMTTF",
+                          "name": "Jarvest Reminder Hours",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "content": "22h 15m"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MXoOv",
+                      "name": "Client Portal Row",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "fill": "#F8FAFC",
+                      "gap": 10,
+                      "padding": [
+                        8,
+                        2
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "jk5TX",
+                          "name": "Client Portal Swatch",
+                          "width": 4,
+                          "height": 28,
+                          "fill": "$orange",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tU3SM",
+                          "name": "Client Portal Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "wvHix",
+                              "name": "Client Portal Name",
+                              "width": "fill_container",
+                              "fill": "$ink",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600",
+                              "content": "Client Portal Modernization – Phase 2 (Mai…",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "HtkWz",
+                              "name": "Client Portal Task",
+                              "fill": "$muted",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "ACME Corp · Development"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "Hq0oB",
+                          "name": "Client Portal Hours",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "content": "12h 15m"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Mz5dl",
+                      "name": "Internal Row",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "gap": 10,
+                      "padding": [
+                        8,
+                        2
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "yGDwp",
+                          "name": "Internal Swatch",
+                          "width": 4,
+                          "height": 28,
+                          "fill": "$green",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "frame",
+                          "id": "kzl6z",
+                          "name": "Internal Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 1,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "iHiUK",
+                              "name": "Internal Name",
+                              "fill": "$ink",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "600",
+                              "content": "Internal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "otU7o",
+                              "name": "Internal Task",
+                              "fill": "$muted",
+                              "fontFamily": "Inter",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "Meetings"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "EfymY",
+                          "name": "Internal Hours",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "600",
+                          "content": "4h 15m"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "TAPYL",
+                  "name": "Notice",
+                  "width": "fill_container",
+                  "stroke": "#F27A2040",
+                  "strokeWidth": 1,
+                  "fill": "#F27A2010",
+                  "cornerRadius": 8,
+                  "gap": 8,
+                  "padding": [
+                    9,
+                    10
+                  ],
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "DwtxV",
+                      "name": "Notice Icon",
+                      "width": 14,
+                      "height": 14,
+                      "library": "lucide",
+                      "icon": "triangle-alert",
+                      "fill": "$orange"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tjdpA",
+                      "name": "Notice Body",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "LHuYq",
+                          "name": "Notice Text",
+                          "width": "fill_container",
+                          "fill": "#334155",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.4,
+                          "content": "Tue and Fri are under your 8h work day.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "YBEeu",
+                          "name": "Notice Link",
+                          "gap": 4,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Hpv1f",
+                              "name": "Notice Link Label",
+                              "fill": "#C2410C",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "600",
+                              "content": "Fix these days in Harvest before submitting"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "pzxI3",
+                              "name": "Notice Link Icon",
+                              "width": 12,
+                              "height": 12,
+                              "library": "lucide",
+                              "icon": "external-link",
+                              "fill": "#C2410C"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "nqyvN",
+              "name": "Footer",
+              "width": "fill_container",
+              "height": 52,
+              "stroke": "$line",
+              "strokeWidth": {
+                "top": 1
+              },
+              "fill": "$soft",
+              "gap": 8,
+              "padding": [
+                0,
+                14
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "KcJbs",
+                  "name": "Footer Status",
+                  "width": "fill_container",
+                  "height": 16,
+                  "gap": 6,
+                  "alignItems": "center"
+                },
+                {
+                  "type": "frame",
+                  "id": "MtAo8",
+                  "name": "Close Button",
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 7,
+                  "gap": 6,
+                  "padding": [
+                    7,
+                    14
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "DmI1D",
+                      "name": "Close Label",
+                      "fill": "#334155",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "500",
+                      "content": "Cancel"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "TNNvB",
+                  "name": "Edit on Harvest Button",
+                  "fill": "$blue",
+                  "cornerRadius": 7,
+                  "gap": 6,
+                  "padding": [
+                    7,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Xyvew",
+                      "name": "Edit on Harvest Icon",
+                      "width": 14,
+                      "height": 14,
+                      "library": "lucide",
+                      "icon": "send",
+                      "fill": "#FFFFFF"
+                    },
+                    {
+                      "type": "text",
+                      "id": "XVtVo",
+                      "name": "Edit on Harvest Label",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "600",
+                      "content": "Submit for approval"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "d0ZRO",
+              "x": 30,
+              "y": 356,
+              "name": "Project Name Tooltip",
+              "layoutPosition": "absolute",
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0F172A33",
+                "offset": {
+                  "x": 1,
+                  "y": 2
+                },
+                "blur": 4
+              },
+              "stroke": "#94A3B8",
+              "strokeWidth": 1,
+              "fill": "#FFFFFF",
+              "cornerRadius": 2,
+              "padding": [
+                3,
+                6
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "WaUfI",
+                  "name": "Project Name Tooltip Label",
+                  "fill": "#0F172A",
+                  "fontFamily": "Inter",
+                  "fontSize": 11,
+                  "fontWeight": "normal",
+                  "content": "Client Portal Modernization – Phase 2 (Maintenance & Support)"
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "id": "W6iEs0",
+              "x": 170,
+              "y": 336,
+              "name": "Pointer Cursor",
+              "layoutPosition": "absolute",
+              "width": 16,
+              "height": 16,
+              "library": "lucide",
+              "icon": "mouse-pointer-2",
+              "fill": "#0F172A"
             }
           ]
         }
