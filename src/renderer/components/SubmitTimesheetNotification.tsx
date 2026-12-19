@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { TimesheetDay, TimesheetStatus, TimesheetWeek } from '../../shared/types'
 import NotificationShell from './NotificationShell'
 import ExternalLinkIcon from './ExternalLinkIcon'
@@ -10,7 +10,6 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const BAR_TRACK_HEIGHT = 44
 const MAX_PROJECT_ROWS = 3
 const SWATCHES = ['#1558BC', '#F27A20', '#16A34A', '#7C3AED']
-const NON_BILLABLE_SWATCH = '#94A3B8'
 
 type Phase = 'review' | 'submitting' | 'submitted' | 'approvals-off'
 
@@ -114,8 +113,11 @@ export default function SubmitTimesheetNotification(): JSX.Element {
   const [submittedAt, setSubmittedAt] = useState<string | null>(null)
   const [harvestBaseUrl, setHarvestBaseUrl] = useState('https://app.harvestapp.com')
 
-  const load = useCallback(async (weekStart?: string): Promise<void> => {
-    setLoading(true)
+  const refreshOnFocusRef = useRef(false)
+
+  /** `silent` keeps the current week on screen while reloading (no loading row). */
+  const load = useCallback(async (weekStart?: string, silent = false): Promise<void> => {
+    if (!silent) setLoading(true)
     setError(null)
     try {
       const data = await window.jarvest.getTimesheetWeek(weekStart)
@@ -153,12 +155,24 @@ export default function SubmitTimesheetNotification(): JSX.Element {
     }
   }
 
-  const openWeekInHarvest = (): void => {
+  const openWeekInHarvest = (dismissAfter = true): void => {
     const [y, m, d] = (week?.periodStart ?? '').split('-')
     const path = week ? `/time/week/${y}/${m}/${d}` : '/time'
     window.jarvest.openExternal(`${harvestBaseUrl}${path}`)
-    window.jarvest.dismiss()
+    if (dismissAfter) window.jarvest.dismiss()
+    else refreshOnFocusRef.current = true
   }
+
+  // After fixing entries in Harvest the user comes back here: reload so the review isn't stale.
+  useEffect(() => {
+    const onFocus = (): void => {
+      if (!refreshOnFocusRef.current || !week || phase !== 'review' || loading) return
+      refreshOnFocusRef.current = false
+      load(week.periodStart, true)
+    }
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [week, phase, loading, load])
 
   const dismiss = (): void => {
     window.jarvest.dismiss()
@@ -176,7 +190,7 @@ export default function SubmitTimesheetNotification(): JSX.Element {
     actions = (
       <>
         <Button onClick={dismiss}>Close</Button>
-        <Button variant="primary" onClick={openWeekInHarvest}>
+        <Button variant="primary" onClick={() => openWeekInHarvest()}>
           {phase === 'submitted' ? 'View in Harvest' : 'Open Harvest'}
           <ExternalLinkIcon />
         </Button>
@@ -224,7 +238,7 @@ export default function SubmitTimesheetNotification(): JSX.Element {
           <div className="flex-1 min-w-0 flex flex-col items-center leading-tight">
             <p className="text-sm font-semibold text-slate-900">{formatRange(week.periodStart, week.periodEnd)}</p>
             <p className="text-[11px] text-slate-500">
-              {weeksAgoLabel(week.periodStart, week.isCurrentWeek)} · {DAY_NAMES[week.days[0].weekday]} – {DAY_NAMES[week.days[6].weekday]}
+              {weeksAgoLabel(week.periodStart, week.isCurrentWeek)}
             </p>
           </div>
           <button
@@ -243,17 +257,14 @@ export default function SubmitTimesheetNotification(): JSX.Element {
         <LoadingRow>Loading your week…</LoadingRow>
       ) : week ? (
         <>
-          <div className="flex items-end gap-2">
+          <div className="flex items-center gap-2">
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium text-slate-500">Total tracked</p>
               <p className="text-[28px] font-bold leading-tight tracking-tight text-slate-900 tabular-nums">
                 {formatHours(week.totalHours)}
               </p>
             </div>
-            <div className="flex flex-col items-end gap-1.5">
-              <StatusPill status={week.status} />
-              <p className="text-xs text-slate-500">Billable {formatHours(week.billableHours)}</p>
-            </div>
+            <StatusPill status={week.status} />
           </div>
 
           <DayBars days={week.days} target={target} />
@@ -261,18 +272,16 @@ export default function SubmitTimesheetNotification(): JSX.Element {
           {week.projects.length > 0 ? (
             <div className="flex flex-col">
               {week.projects.slice(0, MAX_PROJECT_ROWS).map((p, i) => {
-                const detail = [
-                  p.clientName,
-                  p.tasks.length === 1 ? p.tasks[0] : `${p.tasks.length} tasks`,
-                  p.billableHours === 0 ? 'Non-billable' : null
-                ].filter(Boolean).join(' · ')
+                const detail = [p.clientName, p.tasks.length === 1 ? p.tasks[0] : `${p.tasks.length} tasks`]
+                  .filter(Boolean)
+                  .join(' · ')
                 const last = i === Math.min(week.projects.length, MAX_PROJECT_ROWS) - 1 && hiddenProjects.length === 0
                 return (
                   <div key={p.id} className={`flex items-center gap-2.5 py-2 px-0.5 ${last ? '' : 'border-b border-slate-200'}`}>
-                    <span className="w-1 h-7 rounded-sm shrink-0" style={{ backgroundColor: p.billableHours === 0 ? NON_BILLABLE_SWATCH : SWATCHES[i % SWATCHES.length] }} />
+                    <span className="w-1 h-7 rounded-sm shrink-0" style={{ backgroundColor: SWATCHES[i % SWATCHES.length] }} />
                     <div className="flex-1 min-w-0 leading-tight">
-                      <p className="text-[13px] font-semibold text-slate-900 truncate">{p.name}</p>
-                      <p className="mt-px text-[11px] text-slate-500 truncate">{detail}</p>
+                      <p className="text-[13px] font-semibold text-slate-900 truncate" title={p.name}>{p.name}</p>
+                      <p className="mt-px text-[11px] text-slate-500 truncate" title={detail}>{detail}</p>
                     </div>
                     <p className="text-[13px] font-semibold text-slate-900 tabular-nums">{formatHours(p.hours)}</p>
                   </div>
@@ -313,8 +322,18 @@ export default function SubmitTimesheetNotification(): JSX.Element {
             </Banner>
           ) : isEmpty ? null : underDays.length > 0 ? (
             <Banner tone="warning">
-              {joinNames(underDays.map((d) => DAY_NAMES[d.weekday]))} {underDays.length === 1 ? 'is' : 'are'} under
-              your {formatHours(target)} work day. Submitting notifies your approvers; entries lock once approved.
+              <p>
+                {joinNames(underDays.map((d) => DAY_NAMES[d.weekday]))} {underDays.length === 1 ? 'is' : 'are'} under
+                your {formatHours(target)} work day.
+              </p>
+              <button
+                type="button"
+                onClick={() => openWeekInHarvest(false)}
+                className="mt-0.5 inline-flex items-center gap-1 font-semibold text-orange-700 underline hover:text-orange-600 transition-colors"
+              >
+                Fix {underDays.length === 1 ? 'this day' : 'these days'} in Harvest before submitting
+                <ExternalLinkIcon className="w-3 h-3" />
+              </button>
             </Banner>
           ) : (
             <Banner tone="info">Submitting notifies your approvers; entries lock once approved.</Banner>
