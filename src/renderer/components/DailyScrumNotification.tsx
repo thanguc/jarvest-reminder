@@ -345,7 +345,12 @@ export default function DailyScrumNotification(): JSX.Element {
       setSaved(true)
       startCloseCountdown()
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Failed to log entry')
+      // Electron prefixes errors thrown in ipcMain.handle with
+      // "Error invoking remote method '<channel>': Error: " — strip it.
+      const message = err instanceof Error
+        ? err.message.replace(/^Error invoking remote method '[^']*':\s*(\w*Error:\s*)?/, '')
+        : ''
+      setSaveError(message || 'Failed to log entry')
       setSaving(false)
     }
   }

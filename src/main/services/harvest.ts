@@ -41,6 +41,19 @@ async function harvestFetch(path: string, options: RequestInit = {}): Promise<Re
   return res
 }
 
+// Harvest error bodies are JSON like {"message": "..."} (e.g. 422 when the
+// day's hours are approved/locked). Surface that message instead of raw JSON.
+async function harvestErrorMessage(res: Response, fallback: string): Promise<string> {
+  const text = await res.text().catch(() => '')
+  try {
+    const message = JSON.parse(text)?.message
+    if (typeof message === 'string' && message.trim()) return message
+  } catch {
+    // not JSON — fall through
+  }
+  return `${fallback} (${res.status})${text ? `: ${text}` : ''}`
+}
+
 export async function getRunningTimer(): Promise<HarvestTimeEntry | null> {
   const res = await harvestFetch('/time_entries?is_running=true')
   if (!res.ok) throw new Error(`Harvest API error: ${res.status}`)
@@ -137,8 +150,7 @@ export async function startTimerForTicket(issue: JiraIssue): Promise<HarvestTime
   })
 
   if (!res.ok) {
-    const errBody = await res.text()
-    throw new Error(`Failed to create time entry: ${res.status} ${errBody}`)
+    throw new Error(await harvestErrorMessage(res, 'Failed to create time entry'))
   }
 
   return await res.json()
@@ -172,8 +184,7 @@ export async function logTimeEntry(
     body: JSON.stringify(body)
   })
   if (!res.ok) {
-    const errBody = await res.text()
-    throw new Error(`Failed to log time entry: ${res.status} ${errBody}`)
+    throw new Error(await harvestErrorMessage(res, 'Failed to log time entry'))
   }
   return await res.json()
 }
