@@ -61,13 +61,13 @@ Three electron-vite targets, plus shared types:
 
 ## Branching & release rules (GitHub Flow + tags)
 
-`main` **is** the release branch: every push to `main` runs `.github/workflows/release.yml` (windows-latest), which builds and publishes a GitHub release to `thanguc/jarvest-reminder` with OAuth secrets from GitHub Secrets. The workflow skips publishing if tag `v<package.json version>` already exists.
+`main` **is** the release branch: every push to `main` runs `.github/workflows/release.yml` (windows-latest), which builds and publishes a GitHub release to `thanguc/jarvest-reminder` with OAuth secrets from GitHub Secrets. The workflow skips publishing if tag `v<package.json version>` already exists. Releases are published **directly (not as drafts)** via `releaseType: release` in `electron-builder.yml`: merging a PR with a version bump ships it to every user through auto-update, with no manual review step.
 
 1. **Never commit or push directly to `main`.** All changes go through a PR from a short-lived branch.
 2. **Branch name: `<type>/<short-kebab-description>`**, type ∈ `feat`, `fix`, `chore`, `ci`, `docs`, `refactor`. **Never put a version number in a branch name.** Branch from an up-to-date `main`; delete it after merge.
 3. **No `release/*` or `hotfix/*` branches.** Users auto-update to the latest release, so a hotfix is just a `fix/*` PR with a patch bump.
 4. **Version bump lives inside the PR that ships**, as its last commit: `chore: bump version to x.y.z` (only `package.json` / `package-lock.json`). Semver: `fix` → patch, `feat` → minor, breaking change (e.g. stored config incompatible) → major. PRs that shouldn't ship (docs, CI, refactor-only) don't bump; the release guard then skips publishing.
-5. **Tags `vX.Y.Z` + GitHub Releases are the source of truth for versions**, not branch names. Check with `git tag --sort=-v:refname` or `gh release list`. Don't create or move tags by hand; electron-builder creates them on publish.
+5. **Tags `vX.Y.Z` + GitHub Releases are the source of truth for versions**, not branch names. Check with `git tag --sort=-v:refname` or `gh release list`. Don't create or move tags by hand; the tag is created when CI publishes the release. If a run fails midway and leaves a draft release, delete the draft and re-run the workflow.
 6. Commit messages use Conventional Commit prefixes: `feat:`, `fix:`, `chore:`, `ci:`, `docs:`, `refactor:`. Don't add the version to feature commit messages.
 7. Before opening a PR, run the type-checks above and confirm no new errors.
 

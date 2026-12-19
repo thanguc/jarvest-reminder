@@ -4,6 +4,7 @@ publish:
   provider: github
   owner: thanguc
   repo: jarvest-reminder
+  releaseType: release
 directories:
   buildResources: resources
   output: dist
