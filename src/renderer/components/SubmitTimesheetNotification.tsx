@@ -8,8 +8,6 @@ import { Banner, Button, LoadingRow, Message } from './ui'
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const BAR_TRACK_HEIGHT = 44
-const MAX_PROJECT_ROWS = 3
-const SWATCHES = ['#1558BC', '#F27A20', '#16A34A', '#7C3AED']
 
 type Phase = 'review' | 'submitting' | 'submitted' | 'approvals-off'
 
@@ -183,7 +181,6 @@ export default function SubmitTimesheetNotification(): JSX.Element {
   const underDays = week ? week.days.filter((d) => isUnderTarget(d, target)) : []
   const alreadyDone = week?.status === 'submitted' || week?.status === 'approved'
   const isEmpty = !!week && week.totalHours === 0
-  const hiddenProjects = week ? week.projects.slice(MAX_PROJECT_ROWS) : []
 
   let actions: JSX.Element
   if (phase === 'submitted' || phase === 'approvals-off') {
@@ -264,44 +261,10 @@ export default function SubmitTimesheetNotification(): JSX.Element {
                 {formatHours(week.totalHours)}
               </p>
             </div>
-            <StatusPill status={week.status} />
+            {phase !== 'approvals-off' && <StatusPill status={week.status} />}
           </div>
 
           <DayBars days={week.days} target={target} />
-
-          {week.projects.length > 0 ? (
-            <div className="flex flex-col">
-              {week.projects.slice(0, MAX_PROJECT_ROWS).map((p, i) => {
-                const detail = [p.clientName, p.tasks.length === 1 ? p.tasks[0] : `${p.tasks.length} tasks`]
-                  .filter(Boolean)
-                  .join(' · ')
-                const last = i === Math.min(week.projects.length, MAX_PROJECT_ROWS) - 1 && hiddenProjects.length === 0
-                return (
-                  <div key={p.id} className={`flex items-center gap-2.5 py-2 px-0.5 ${last ? '' : 'border-b border-slate-200'}`}>
-                    <span className="w-1 h-7 rounded-sm shrink-0" style={{ backgroundColor: SWATCHES[i % SWATCHES.length] }} />
-                    <div className="flex-1 min-w-0 leading-tight">
-                      <p className="text-[13px] font-semibold text-slate-900 truncate" title={p.name}>{p.name}</p>
-                      <p className="mt-px text-[11px] text-slate-500 truncate" title={detail}>{detail}</p>
-                    </div>
-                    <p className="text-[13px] font-semibold text-slate-900 tabular-nums">{formatHours(p.hours)}</p>
-                  </div>
-                )
-              })}
-              {hiddenProjects.length > 0 && (
-                <div className="flex items-center gap-2.5 py-2 px-0.5">
-                  <span className="w-1 h-4 rounded-sm shrink-0 bg-slate-200" />
-                  <p className="flex-1 text-xs text-slate-500">
-                    +{hiddenProjects.length} more {hiddenProjects.length === 1 ? 'project' : 'projects'}
-                  </p>
-                  <p className="text-xs font-semibold text-slate-500 tabular-nums">
-                    {formatHours(hiddenProjects.reduce((s, p) => s + p.hours, 0))}
-                  </p>
-                </div>
-              )}
-            </div>
-          ) : (
-            <Message>No time tracked this week.</Message>
-          )}
 
           {phase === 'approvals-off' ? (
             <Banner tone="error">
@@ -320,7 +283,9 @@ export default function SubmitTimesheetNotification(): JSX.Element {
               A timer is running on {week.runningEntry.label} ({formatHours(week.runningEntry.hours)}). Harvest only
               accepts a submission once it&apos;s stopped.
             </Banner>
-          ) : isEmpty ? null : underDays.length > 0 ? (
+          ) : isEmpty ? (
+            <Message>No time tracked this week.</Message>
+          ) : underDays.length > 0 ? (
             <Banner tone="warning">
               <p>
                 {joinNames(underDays.map((d) => DAY_NAMES[d.weekday]))} {underDays.length === 1 ? 'is' : 'are'} under

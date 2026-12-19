@@ -64,7 +64,6 @@ export interface HarvestTimeEntry {
   is_locked?: boolean
   locked_reason?: string | null
   approval_status?: 'unsubmitted' | 'submitted' | 'approved' | null
-  client?: { id: number; name: string } | null
   project: HarvestProject
   task: HarvestTask
   external_reference?: {
@@ -101,20 +100,11 @@ export interface TimesheetDay {
   isFuture: boolean
 }
 
-export interface TimesheetProject {
-  id: number
-  name: string
-  clientName: string | null
-  tasks: string[]
-  hours: number
-}
-
 export interface TimesheetWeek {
   periodStart: string
   periodEnd: string
   isCurrentWeek: boolean
   days: TimesheetDay[]
-  projects: TimesheetProject[]
   totalHours: number
   dailyTargetHours: number
   status: TimesheetStatus

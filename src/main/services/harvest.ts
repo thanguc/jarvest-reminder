@@ -7,7 +7,6 @@ import {
   HarvestProjectAssignment,
   JiraIssue,
   TimesheetDay,
-  TimesheetProject,
   TimesheetStatus,
   TimesheetWeek
 } from '../../shared/types'
@@ -309,18 +308,10 @@ export async function getTimesheetWeek(weekStart?: string): Promise<TimesheetWee
     }
   })
 
-  const projects = new Map<number, TimesheetProject>()
   let runningEntry: TimesheetWeek['runningEntry'] = null
   for (const e of entries) {
     const day = days.find((d) => d.date === e.spent_date)
     if (day) day.hours += e.hours
-    let p = projects.get(e.project.id)
-    if (!p) {
-      p = { id: e.project.id, name: e.project.name, clientName: e.client?.name ?? null, tasks: [], hours: 0 }
-      projects.set(e.project.id, p)
-    }
-    p.hours += e.hours
-    if (!p.tasks.includes(e.task.name)) p.tasks.push(e.task.name)
     if (e.is_running) {
       runningEntry = { id: e.id, label: e.notes?.match(/^([A-Z]+-\d+):/)?.[1] ?? e.project.name, hours: e.hours }
     }
@@ -336,7 +327,6 @@ export async function getTimesheetWeek(weekStart?: string): Promise<TimesheetWee
     periodEnd,
     isCurrentWeek: periodStart <= today && today <= periodEnd,
     days,
-    projects: [...projects.values()].sort((a, b) => b.hours - a.hours),
     totalHours,
     dailyTargetHours,
     status,
