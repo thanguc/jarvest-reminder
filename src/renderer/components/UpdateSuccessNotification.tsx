@@ -27,7 +27,7 @@ export default function UpdateSuccessNotification(): JSX.Element {
             onClick={handleDismiss}
             className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-200 rounded-md transition-colors"
           >
-            Dismiss
+            Close
           </button>
           <button
             onClick={handleViewChangelog}
