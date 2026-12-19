@@ -61,9 +61,9 @@ export interface HarvestTimeEntry {
   is_running: boolean
   timer_started_at: string | null
   notes: string | null
-  billable?: boolean
   is_locked?: boolean
   locked_reason?: string | null
+  approval_status?: 'unsubmitted' | 'submitted' | 'approved' | null
   client?: { id: number; name: string } | null
   project: HarvestProject
   task: HarvestTask
@@ -90,7 +90,7 @@ export interface HarvestProjectAssignment {
 
 // ── Timesheet submission ──
 
-/** 'unknown' when the user can't read approvals (Harvest only lets managers/admins list them). */
+/** From the entries' approval_status; 'unknown' only if Harvest stops returning that field. */
 export type TimesheetStatus = 'not-submitted' | 'submitted' | 'approved' | 'unknown'
 
 export interface TimesheetDay {
@@ -107,7 +107,6 @@ export interface TimesheetProject {
   clientName: string | null
   tasks: string[]
   hours: number
-  billableHours: number
 }
 
 export interface TimesheetWeek {
@@ -117,7 +116,6 @@ export interface TimesheetWeek {
   days: TimesheetDay[]
   projects: TimesheetProject[]
   totalHours: number
-  billableHours: number
   dailyTargetHours: number
   status: TimesheetStatus
   /** null when it couldn't be determined; the submit call then reports it. */

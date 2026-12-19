@@ -252,29 +252,25 @@ export function clearHarvestCache(): void {
   cachedCompany = null
 }
 
-type ApprovalLookup = { hours: number } | 'forbidden' | 'disabled'
-
-async function getApprovalHours(
-  userId: number,
-  periodStart: string,
-  periodEnd: string,
-  status: 'submitted' | 'approved'
-): Promise<ApprovalLookup> {
-  const qs = `period_start=${periodStart}&period_end=${periodEnd}&user_id=${userId}&approval_status=${status}`
-  const res = await harvestFetch(`/approvals?${qs}`)
-  if (res.status === 403) {
-    const message = await harvestErrorMessage(res, 'Forbidden')
-    return /not enabled/i.test(message) ? 'disabled' : 'forbidden'
+/**
+ * Week status from each entry's `approval_status` (unsubmitted | submitted | approved).
+ * GET /v2/approvals would be the documented source, but Harvest answers 403 to members
+ * without teammates, which is most users of this app.
+ */
+function deriveStatus(entries: HarvestTimeEntry[]): TimesheetStatus {
+  if (entries.length === 0) return 'not-submitted'
+  const statuses = entries.map((e) => e.approval_status)
+  if (statuses.some((st) => st === undefined || st === null)) {
+    // Field missing (API shape change): fall back to the lock reason.
+    return entries.every((e) => e.is_locked && /approv/i.test(e.locked_reason ?? '')) ? 'approved' : 'unknown'
   }
-  if (!res.ok) throw new Error(await harvestErrorMessage(res, 'Failed to read approvals'))
-  const data = (await res.json()) as { approvals: { user_id: number; total_hours: number }[] }
-  const hours = data.approvals
-    .filter((a) => a.user_id === userId)
-    .reduce((sum, a) => sum + Number(a.total_hours || 0), 0)
-  return { hours }
+  // A week with any unsubmitted entry (e.g. one added after submitting) still needs submitting.
+  if (statuses.includes('unsubmitted')) return 'not-submitted'
+  if (statuses.includes('submitted')) return 'submitted'
+  return statuses.every((st) => st === 'approved') ? 'approved' : 'unknown'
 }
 
-/** Monday (or the company's week start) of the week containing `date`, as YYYY-MM-DD. */
+/** First day (company setting, Monday by default) of the week containing `date`, as YYYY-MM-DD. */
 export async function getWeekStart(date?: string): Promise<string> {
   const { weekStartDay } = await getCompanyInfo()
   const d = date ? parseDate(date) : new Date()
@@ -320,11 +316,10 @@ export async function getTimesheetWeek(weekStart?: string): Promise<TimesheetWee
     if (day) day.hours += e.hours
     let p = projects.get(e.project.id)
     if (!p) {
-      p = { id: e.project.id, name: e.project.name, clientName: e.client?.name ?? null, tasks: [], hours: 0, billableHours: 0 }
+      p = { id: e.project.id, name: e.project.name, clientName: e.client?.name ?? null, tasks: [], hours: 0 }
       projects.set(e.project.id, p)
     }
     p.hours += e.hours
-    if (e.billable) p.billableHours += e.hours
     if (!p.tasks.includes(e.task.name)) p.tasks.push(e.task.name)
     if (e.is_running) {
       runningEntry = { id: e.id, label: e.notes?.match(/^([A-Z]+-\d+):/)?.[1] ?? e.project.name, hours: e.hours }
@@ -332,32 +327,9 @@ export async function getTimesheetWeek(weekStart?: string): Promise<TimesheetWee
   }
 
   const totalHours = entries.reduce((s, e) => s + e.hours, 0)
-  const billableHours = entries.reduce((s, e) => s + (e.billable ? e.hours : 0), 0)
 
-  let status: TimesheetStatus = 'unknown'
-  let approvalsEnabled = company.approvalsEnabled
-  if (approvalsEnabled !== false) {
-    try {
-      const [approved, submitted] = await Promise.all([
-        getApprovalHours(userId, periodStart, periodEnd, 'approved'),
-        getApprovalHours(userId, periodStart, periodEnd, 'submitted')
-      ])
-      if (approved === 'disabled' || submitted === 'disabled') {
-        approvalsEnabled = false
-      } else if (approved !== 'forbidden' && submitted !== 'forbidden') {
-        approvalsEnabled = true
-        if (submitted.hours > 0) status = 'submitted'
-        else if (approved.hours > 0) status = 'approved'
-        else status = 'not-submitted'
-      }
-    } catch (err) {
-      console.error('[harvest] approvals lookup failed:', err)
-    }
-  }
-  // Without approvals access, a week whose every entry is locked as approved still reads as approved.
-  if (status === 'unknown' && entries.length > 0 && entries.every((e) => e.is_locked && /approv/i.test(e.locked_reason ?? ''))) {
-    status = 'approved'
-  }
+  const status = deriveStatus(entries)
+  const approvalsEnabled = company.approvalsEnabled
 
   return {
     periodStart,
@@ -366,7 +338,6 @@ export async function getTimesheetWeek(weekStart?: string): Promise<TimesheetWee
     days,
     projects: [...projects.values()].sort((a, b) => b.hours - a.hours),
     totalHours,
-    billableHours,
     dailyTargetHours,
     status,
     approvalsEnabled,
