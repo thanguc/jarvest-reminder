@@ -1,4 +1,4 @@
-import { app, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import https from 'https'
 import { getConfig, saveConfig, getDailyScrumPrefs, saveDailyScrumPrefs } from './services/config'
 import {
@@ -11,7 +11,7 @@ import {
 } from './services/harvest'
 import { getInProgressTickets } from './services/jira'
 import { authorizeHarvest, authorizeJira, disconnectHarvest, disconnectJira } from './services/oauth'
-import { closeNotification, closeSettings, showNotification, showSettings, resizeNotificationWindow } from './windows'
+import { showNotification, showSettings, resizeNotificationWindow } from './windows'
 import { AppConfig, DailyScrumPrefs, JiraIssue } from '../shared/types'
 import { isWithinWorkingHoursNow, restartScheduler, handleGoOnline } from './scheduler'
 import { isOfflineMode, setOfflineMode, getOfflineUntil } from './offline-state'
@@ -69,9 +69,11 @@ export function registerIpcHandlers(): void {
     }
   })
 
-  ipcMain.handle('dismiss', () => {
-    closeNotification()
-    closeSettings()
+  ipcMain.handle('dismiss', (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender)
+    if (win && !win.isDestroyed()) {
+      win.close()
+    }
   })
 
   ipcMain.handle('resize-notification', (_event, { height }: { height: number }) => {
