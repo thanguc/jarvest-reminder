@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { AppConfig, DEFAULT_CONFIG, UpdateInfo } from '../../shared/types'
 import Logo from './Logo'
+import ExternalLinkIcon from './ExternalLinkIcon'
 
 function renderMarkdown(markdown: string): string {
   const lines = markdown.trim().split('\n')
@@ -106,6 +107,7 @@ function ConnectCard({
             >
               {authorizing ? <SpinnerIcon /> : null}
               {authorizing ? 'Waiting...' : `Authorize ${label}`}
+              {authorizing ? null : <ExternalLinkIcon className="w-3 h-3" />}
             </button>
           )}
         </div>

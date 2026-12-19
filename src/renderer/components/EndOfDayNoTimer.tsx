@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import NotificationShell from './NotificationShell'
+import ExternalLinkIcon from './ExternalLinkIcon'
 
 export default function EndOfDayNoTimer(): JSX.Element {
   const [totalHours, setTotalHours] = useState<number | null>(null)
@@ -55,9 +56,10 @@ export default function EndOfDayNoTimer(): JSX.Element {
           </button>
           <button
             onClick={handleEdit}
-            className="px-4 py-1.5 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium"
           >
             Edit on Harvest
+            <ExternalLinkIcon />
           </button>
         </>
       }

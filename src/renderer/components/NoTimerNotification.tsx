@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { JiraIssue } from '../../shared/types'
 import NotificationShell from './NotificationShell'
+import ExternalLinkIcon from './ExternalLinkIcon'
 
 const AUTO_START_SECONDS = 60
 const CLOSE_DELAY_SECONDS = 5
@@ -211,9 +212,10 @@ export default function NoTimerNotification(): JSX.Element {
             <button
               onClick={handleBrowse}
               disabled={loading}
-              className="px-4 py-1.5 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 transition-colors font-medium"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 transition-colors font-medium"
             >
               Browse
+              <ExternalLinkIcon />
             </button>
           )}
         </>
