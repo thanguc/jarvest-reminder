@@ -2,9 +2,8 @@ import { Tray, app, shell } from 'electron'
 import { showSettings, showNotification, showTrayMenu, hideTrayMenu, sendToTrayMenu, isTrayMenuVisible } from './windows'
 import { getTrayIcon, getTrayIconWithDot } from './icon'
 import { isConfigured, getConfig } from './services/config'
-import { isWithinWorkingHoursNow, isPastWorkEndTime, handleGoOnline } from './scheduler'
+import { isWithinWorkingHoursNow, isPastWorkEndTime, handleGoOnline, showAfterStopNotification } from './scheduler'
 import { getRunningTimer, getDailyHours, stopTimer } from './services/harvest'
-import { markEodSummaryShown } from './eod-state'
 import { getBrowseUrl } from './services/jira'
 import { isOfflineMode, getOfflineUntil } from './offline-state'
 import { HarvestTimeEntry, TrayMenuState } from '../shared/types'
@@ -71,9 +70,9 @@ async function handleTrayStopTimer(entryId: number): Promise<void> {
   try {
     await stopTimer(entryId)
     currentRunningTimerId = null
-    markEodSummaryShown()
     lastRefreshTime = 0 // bypass cooldown so tray reflects the change
-    showNotification('eod-summary')
+    // During work hours stopping is just a pause; after hours it ends the day.
+    if (!isWithinWorkingHoursNow()) showAfterStopNotification().catch(console.error)
     doRefresh().catch(console.error)
   } catch (err) {
     console.error('[tray] stop timer failed:', err)

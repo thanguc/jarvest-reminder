@@ -26,6 +26,12 @@ export interface AppConfig {
     checkPeriodMinutes: number // default 60
   }
   runOnStartup: boolean // default true
+  /** Whether reminders act on their own after a 60s countdown. Older stores lack it: getConfig() fills it in. */
+  automation: {
+    autoStart: boolean // start the selected In Progress ticket when the no-timer reminder is ignored
+    autoStop: boolean // stop a timer still running after work hours
+    autoSubmit: boolean // submit the week after work hours on the last work day
+  }
 }
 
 export const DEFAULT_CONFIG: AppConfig = {
@@ -39,7 +45,8 @@ export const DEFAULT_CONFIG: AppConfig = {
     workDays: [1, 2, 3, 4, 5],
     checkPeriodMinutes: 60
   },
-  runOnStartup: true
+  runOnStartup: true,
+  automation: { autoStart: true, autoStop: true, autoSubmit: true }
 }
 
 // ── Harvest API Types ──

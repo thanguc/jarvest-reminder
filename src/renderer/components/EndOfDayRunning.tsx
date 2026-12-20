@@ -37,9 +37,11 @@ export default function EndOfDayRunning(): JSX.Element {
     fetchData()
   }, [])
 
-  // Start countdown when entry is loaded
+  const autoStop = !!config?.automation.autoStop
+
+  // Start countdown when entry is loaded, and only when auto-stop is on
   useEffect(() => {
-    if (!entry) return
+    if (!entry || !autoStop) return
 
     countdownRef.current = setInterval(() => {
       setCountdown((prev) => {
@@ -56,7 +58,7 @@ export default function EndOfDayRunning(): JSX.Element {
     return () => {
       if (countdownRef.current) clearInterval(countdownRef.current)
     }
-  }, [entry])
+  }, [entry, autoStop])
 
   const startCloseCountdown = (): void => {
     let remaining = CLOSE_DELAY_SECONDS
@@ -113,7 +115,7 @@ export default function EndOfDayRunning(): JSX.Element {
   }
 
   const status =
-    entry && countdown > 0 && !stopping && !stopped ? (
+    entry && autoStop && countdown > 0 && !stopping && !stopped ? (
       <CountdownStatus>Auto-stop in {countdown}s</CountdownStatus>
     ) : null
 

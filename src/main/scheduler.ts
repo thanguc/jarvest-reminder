@@ -1,8 +1,9 @@
 import { getConfig, isConfigured } from './services/config'
-import { getRunningTimer } from './services/harvest'
+import { getRunningTimer, getTimesheetWeek } from './services/harvest'
 import { showNotification, isNotificationVisible } from './windows'
 import { refreshTrayStatus, forceRefreshTrayStatus } from './tray'
 import { isEodSummaryShownToday, markEodSummaryShown } from './eod-state'
+import { lastWorkDay, weekPosition } from '../shared/schedule'
 import {
   isOfflineMode,
   clearOfflineMode,
@@ -15,6 +16,7 @@ let startupTimeout: ReturnType<typeof setTimeout> | null = null
 let checkTimeout: ReturnType<typeof setTimeout> | null = null
 let checkInterval: ReturnType<typeof setInterval> | null = null
 let eodTimeouts: ReturnType<typeof setTimeout>[] = []
+let weekEndTimeouts: ReturnType<typeof setTimeout>[] = []
 let midnightTimeout: ReturnType<typeof setTimeout> | null = null
 
 export function isWithinWorkingHoursNow(): boolean {
@@ -51,6 +53,83 @@ function timestamp(): string {
   return new Date().toLocaleTimeString()
 }
 
+function toDateString(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/**
+ * When the week is due for submitting: after work hours on its last work day ('last-work-day'),
+ * or on the days off after it, through Sunday ('after-last-work-day'). Weeks run Monday → Sunday.
+ * `lastWorkDate` (YYYY-MM-DD) picks the week to submit: the Harvest week holding that day,
+ * whatever day Harvest starts its weeks on.
+ */
+export function getSubmitWindow(
+  now = new Date()
+): { kind: 'last-work-day' | 'after-last-work-day'; lastWorkDate: string } | null {
+  const last = lastWorkDay(getConfig().schedule.workDays)
+  if (last === null) return null
+  const daysAfter = weekPosition(now.getDay()) - weekPosition(last)
+  if (daysAfter < 0) return null
+  if (daysAfter === 0 && !isPastWorkEndTime()) return null
+  const lastWorkDate = new Date(now)
+  lastWorkDate.setDate(lastWorkDate.getDate() - daysAfter)
+  return { kind: daysAfter === 0 ? 'last-work-day' : 'after-last-work-day', lastWorkDate: toDateString(lastWorkDate) }
+}
+
+/** True when the week holding `date` isn't submitted yet (empty weeks included) and approvals aren't off. */
+async function weekNeedsSubmit(date: string): Promise<boolean> {
+  try {
+    const week = await getTimesheetWeek(date)
+    return week.status === 'not-submitted' && week.approvalsEnabled !== false
+  } catch (error) {
+    console.error('[scheduler] timesheet check failed:', error)
+    return false
+  }
+}
+
+/**
+ * 'auto' counts down to submitting (when auto-submit is on); 'reminder' only shows the week.
+ * The tray opens the same view with neither.
+ */
+function showSubmitTimesheet(mode: 'auto' | 'reminder', lastWorkDate: string): void {
+  showNotification('submit-timesheet', { mode, week: lastWorkDate })
+}
+
+/**
+ * After the user stops a timer outside work hours: the week if it's due for submitting,
+ * otherwise the daily summary.
+ */
+export async function showAfterStopNotification(): Promise<void> {
+  const submitWindow = getSubmitWindow()
+  if (submitWindow && (await weekNeedsSubmit(submitWindow.lastWorkDate))) {
+    console.log('[scheduler] timer stopped, week not submitted — showing submit-timesheet')
+    showSubmitTimesheet('reminder', submitWindow.lastWorkDate)
+    return
+  }
+  markEodSummaryShown()
+  showNotification('eod-summary')
+}
+
+/**
+ * Hourly check on the days off after the last work day. Counts down like the last work day:
+ * the view shows the week holding that day, never today's week.
+ */
+async function performWeekEndCheck(): Promise<void> {
+  console.log(`[scheduler] week-end submit check at ${timestamp()}`)
+  if (!isConfigured()) { console.log('[scheduler] skipped — not configured'); return }
+  if (isNotificationVisible()) { console.log('[scheduler] skipped — notification visible'); return }
+  if (isOfflineMode()) { console.log('[scheduler] offline mode — skipping submit reminder'); return }
+
+  const submitWindow = getSubmitWindow()
+  if (submitWindow?.kind !== 'after-last-work-day') return
+  if (await weekNeedsSubmit(submitWindow.lastWorkDate)) {
+    console.log('[scheduler] week not submitted — showing submit-timesheet')
+    showSubmitTimesheet('auto', submitWindow.lastWorkDate)
+  } else {
+    console.log('[scheduler] week already submitted — no action')
+  }
+}
+
 /**
  * Exits offline mode, refreshes tray, shows the "back online" notification,
  * then restarts the scheduler 5.5s later (after the notification auto-dismisses).
@@ -84,6 +163,14 @@ async function performEndOfDayCheck(): Promise<void> {
       return
     }
 
+    // Last work day of the week: the week to submit replaces the usual end-of-day notifications.
+    const submitWindow = getSubmitWindow()
+    if (submitWindow?.kind === 'last-work-day' && (await weekNeedsSubmit(submitWindow.lastWorkDate))) {
+      console.log('[scheduler] last work day, week not submitted — showing submit-timesheet')
+      showSubmitTimesheet('auto', submitWindow.lastWorkDate)
+      return
+    }
+
     if (runningTimer) {
       console.log(`[scheduler] timer running (${runningTimer.id}) — showing eod-running`)
       showNotification('eod-running')
@@ -106,6 +193,10 @@ async function performCheck(): Promise<void> {
 
   try {
     if (!isWithinWorkingHoursNow()) {
+      if (getSubmitWindow()?.kind === 'after-last-work-day') {
+        await performWeekEndCheck()
+        return
+      }
       const config = getConfig()
       const now = new Date()
       const currentMinutes = now.getHours() * 60 + now.getMinutes()
@@ -166,6 +257,19 @@ export function startScheduler(): void {
   scheduleMidnightRestart()
 
   const now = new Date()
+
+  // Days off after the last work day: fixed hourly checks (not tied to Settings) until the
+  // week is submitted. The startup check above covers the current hour.
+  if (getSubmitWindow(now)?.kind === 'after-last-work-day') {
+    const scheduled: string[] = []
+    for (let hour = now.getHours() + 1; hour < 24; hour++) {
+      scheduled.push(`${String(hour).padStart(2, '0')}:00`)
+      weekEndTimeouts.push(setTimeout(() => performWeekEndCheck(), msUntilTime(hour, 0)))
+    }
+    console.log(`[scheduler] week-end submit checks scheduled at: ${scheduled.join(', ') || 'none'}`)
+    return
+  }
+
   if (!workDays.includes(now.getDay())) return
 
   const currentMinutes = now.getHours() * 60 + now.getMinutes()
@@ -257,6 +361,8 @@ export function stopScheduler(): void {
   }
   eodTimeouts.forEach(t => clearTimeout(t))
   eodTimeouts = []
+  weekEndTimeouts.forEach(t => clearTimeout(t))
+  weekEndTimeouts = []
   if (midnightTimeout) {
     clearTimeout(midnightTimeout)
     midnightTimeout = null

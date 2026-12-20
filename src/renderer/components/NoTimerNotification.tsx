@@ -114,6 +114,7 @@ export default function NoTimerNotification(): JSX.Element {
   const [closeCountdown, setCloseCountdown] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [withinWorkingHours, setWithinWorkingHours] = useState(false)
+  const [autoStart, setAutoStart] = useState(false)
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const closeCountdownRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const selectedIndexRef = useRef(0)
@@ -136,11 +137,12 @@ export default function NoTimerNotification(): JSX.Element {
   useEffect(() => {
     fetchTickets()
     window.jarvest.isWithinWorkingHours().then(setWithinWorkingHours)
+    window.jarvest.getConfig().then((cfg) => setAutoStart(cfg.automation.autoStart))
   }, [])
 
-  // Start auto-start countdown only during working hours
+  // Start auto-start countdown only during working hours, and only when auto-start is on
   useEffect(() => {
-    if (tickets.length === 0 || !withinWorkingHours) return
+    if (tickets.length === 0 || !withinWorkingHours || !autoStart) return
 
     let remaining = AUTO_START_SECONDS
     setCountdown(remaining)
@@ -158,7 +160,7 @@ export default function NoTimerNotification(): JSX.Element {
     return () => {
       if (countdownRef.current) clearInterval(countdownRef.current)
     }
-  }, [tickets, withinWorkingHours])
+  }, [tickets, withinWorkingHours, autoStart])
 
   const startCloseCountdown = (): void => {
     let remaining = CLOSE_DELAY_SECONDS
@@ -212,7 +214,7 @@ export default function NoTimerNotification(): JSX.Element {
   const startedTicket = started ? tickets[selectedIndexRef.current] : undefined
 
   const status =
-    hasTickets && !started && !starting && countdown > 0 && withinWorkingHours ? (
+    hasTickets && !started && !starting && countdown > 0 && withinWorkingHours && autoStart ? (
       <CountdownStatus>Auto-start in {countdown}s</CountdownStatus>
     ) : null
 

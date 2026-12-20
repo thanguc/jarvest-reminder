@@ -26,7 +26,9 @@ const store = new Store<StoreSchema>({
 })
 
 export function getConfig(): AppConfig {
-  return store.get('config')
+  const config = store.get('config')
+  // Stores saved before a field existed don't get it from the defaults (no deep merge).
+  return { ...config, automation: { ...DEFAULT_CONFIG.automation, ...config.automation } }
 }
 
 export function saveConfig(config: AppConfig): void {

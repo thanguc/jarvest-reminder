@@ -17,7 +17,7 @@ import { getInProgressTickets } from './services/jira'
 import { authorizeHarvest, authorizeJira, disconnectHarvest, disconnectJira } from './services/oauth'
 import { showNotification, showSettings, resizeNotificationWindow } from './windows'
 import { AppConfig, DailyScrumPrefs, JiraIssue, SubmitTimesheetResult } from '../shared/types'
-import { isWithinWorkingHoursNow, restartScheduler, handleGoOnline } from './scheduler'
+import { isWithinWorkingHoursNow, restartScheduler, handleGoOnline, showAfterStopNotification } from './scheduler'
 import { isOfflineMode, setOfflineMode, getOfflineUntil } from './offline-state'
 import { markEodSummaryShown } from './eod-state'
 import { refreshTrayStatus, forceRefreshTrayStatus, getTrayMenuState, handleTrayMenuAction } from './tray'
@@ -67,8 +67,7 @@ export function registerIpcHandlers(): void {
     if (!isWithinWorkingHoursNow()) {
       // Let the IPC response reach the renderer before replacing the window
       setTimeout(() => {
-        markEodSummaryShown()
-        showNotification('eod-summary')
+        showAfterStopNotification().catch(console.error)
       }, 300)
     }
   })
@@ -86,15 +85,6 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle('is-within-working-hours', () => {
     return isWithinWorkingHoursNow()
-  })
-
-  ipcMain.handle('reschedule-eod-check', () => {
-    // EOD rechecks are now scheduled automatically at fixed intervals — no-op
-  })
-
-  ipcMain.handle('show-eod-summary', () => {
-    markEodSummaryShown()
-    showNotification('eod-summary')
   })
 
   ipcMain.handle('open-external', async (_event, { url }: { url: string }) => {
@@ -224,6 +214,8 @@ export function registerIpcHandlers(): void {
       }
       await submitTimesheet(periodStart, periodEnd)
       console.log(`[ipc] submitted timesheet ${periodStart}..${periodEnd}`)
+      // The week view stands in for today's daily summary.
+      if (!isWithinWorkingHoursNow()) markEodSummaryShown()
       return { ok: true }
     } catch (err) {
       console.error('[ipc] submit-timesheet failed:', err)
