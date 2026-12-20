@@ -1,7 +1,7 @@
 // Small building blocks shared by the Settings dialog and the notification windows,
 // so every window uses the same buttons, banners, tooltips and status lines.
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { CircleAlertIcon, CircleCheckIcon, LoaderIcon, TimerIcon, TriangleAlertIcon } from './Icons'
+import { CircleAlertIcon, CircleCheckIcon, InfoIcon, LoaderIcon, TimerIcon, TriangleAlertIcon } from './Icons'
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'dark'
 
@@ -65,18 +65,20 @@ export function Message({ children }: { children: ReactNode }): JSX.Element {
   return <p className="text-[13px] leading-relaxed text-slate-600">{children}</p>
 }
 
-type BannerTone = 'error' | 'success' | 'warning'
+type BannerTone = 'error' | 'success' | 'warning' | 'info'
 
 const BANNER_TONES: Record<BannerTone, string> = {
   error: 'bg-red-50 border-red-200 text-red-700',
   success: 'bg-green-50 border-green-200 text-green-700',
-  warning: 'bg-[#F27A20]/[0.08] border-[#F27A20]/25 text-orange-800'
+  warning: 'bg-[#F27A20]/[0.08] border-[#F27A20]/25 text-orange-800',
+  info: 'bg-[#1558BC]/[0.06] border-[#1558BC]/15 text-slate-700'
 }
 
 const BANNER_ICONS: Record<BannerTone, ReactNode> = {
   error: <CircleAlertIcon className="w-[15px] h-[15px] mt-px" />,
   success: <CircleCheckIcon className="w-[15px] h-[15px] mt-px" />,
-  warning: <TriangleAlertIcon className="w-[15px] h-[15px] mt-px" />
+  warning: <TriangleAlertIcon className="w-[15px] h-[15px] mt-px" />,
+  info: <InfoIcon className="w-[15px] h-[15px] mt-px text-[#1558BC]" />
 }
 
 export function Banner({

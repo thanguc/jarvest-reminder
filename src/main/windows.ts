@@ -5,7 +5,9 @@ import { NotificationView, TrayMenuState } from '../shared/types'
 import { getAppIcon } from './icon'
 
 const NOTIFICATION_MAX_WIDTH = 400
-const NOTIFICATION_MAX_HEIGHT = 400
+// The timesheet review is the tallest notification; most stay well under 400.
+const NOTIFICATION_MAX_HEIGHT = 640
+const NOTIFICATION_FALLBACK_HEIGHT = 400
 const SETTINGS_WIDTH = 480
 const SETTINGS_HEIGHT = 560
 const TRAY_MENU_MAIN_WIDTH = 220
@@ -59,7 +61,7 @@ function createNotificationWindow(view: NotificationView, params?: Record<string
   win.once('ready-to-show', () => {
     setTimeout(() => {
       if (!win.isDestroyed() && !win.isVisible()) {
-        resizeNotificationWindow(NOTIFICATION_MAX_HEIGHT)
+        resizeNotificationWindow(NOTIFICATION_FALLBACK_HEIGHT)
       }
     }, 500)
   })

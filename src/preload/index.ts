@@ -1,5 +1,13 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { AppConfig, DailyScrumPrefs, JiraIssue, TrayMenuState, UpdateInfo } from '../shared/types'
+import {
+  AppConfig,
+  DailyScrumPrefs,
+  JiraIssue,
+  SubmitTimesheetResult,
+  TimesheetWeek,
+  TrayMenuState,
+  UpdateInfo
+} from '../shared/types'
 
 const api = {
   getConfig: (): Promise<AppConfig> => ipcRenderer.invoke('get-config'),
@@ -48,7 +56,11 @@ const api = {
   getDailyScrumPrefs: (): Promise<DailyScrumPrefs> => ipcRenderer.invoke('get-daily-scrum-prefs'),
   saveDailyScrumPrefs: (prefs: DailyScrumPrefs): Promise<void> => ipcRenderer.invoke('save-daily-scrum-prefs', prefs),
   logDailyScrum: (projectId: number, taskId: number, hours: number, notes: string, spentDate?: string): Promise<void> =>
-    ipcRenderer.invoke('log-daily-scrum', { projectId, taskId, hours, notes, spentDate })
+    ipcRenderer.invoke('log-daily-scrum', { projectId, taskId, hours, notes, spentDate }),
+  getTimesheetWeek: (weekStart?: string): Promise<TimesheetWeek> =>
+    ipcRenderer.invoke('get-timesheet-week', { weekStart }),
+  submitTimesheet: (periodStart: string, periodEnd: string, stopEntryId?: number): Promise<SubmitTimesheetResult> =>
+    ipcRenderer.invoke('submit-timesheet', { periodStart, periodEnd, stopEntryId })
 }
 
 export type JarvestApi = typeof api

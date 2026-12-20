@@ -7,12 +7,16 @@ import {
   startTimerForTicket,
   stopTimer,
   getProjectAssignments,
-  logTimeEntry
+  logTimeEntry,
+  getTimesheetWeek,
+  submitTimesheet,
+  clearHarvestCache,
+  ApprovalsDisabledError
 } from './services/harvest'
 import { getInProgressTickets } from './services/jira'
 import { authorizeHarvest, authorizeJira, disconnectHarvest, disconnectJira } from './services/oauth'
 import { showNotification, showSettings, resizeNotificationWindow } from './windows'
-import { AppConfig, DailyScrumPrefs, JiraIssue } from '../shared/types'
+import { AppConfig, DailyScrumPrefs, JiraIssue, SubmitTimesheetResult } from '../shared/types'
 import { isWithinWorkingHoursNow, restartScheduler, handleGoOnline } from './scheduler'
 import { isOfflineMode, setOfflineMode, getOfflineUntil } from './offline-state'
 import { markEodSummaryShown } from './eod-state'
@@ -118,6 +122,7 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('authorize-harvest', async () => {
     try {
       await authorizeHarvest()
+      clearHarvestCache()
       forceRefreshTrayStatus().catch(console.error)
       return null
     } catch (e) {
@@ -132,6 +137,7 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle('disconnect-harvest', () => {
     disconnectHarvest()
+    clearHarvestCache()
     forceRefreshTrayStatus().catch(console.error)
   })
 
@@ -198,6 +204,35 @@ export function registerIpcHandlers(): void {
   }: { projectId: number; taskId: number; hours: number; notes: string; spentDate?: string }) => {
     await logTimeEntry(projectId, taskId, hours, notes, spentDate)
     forceRefreshTrayStatus().catch(console.error)
+  })
+
+  ipcMain.handle('get-timesheet-week', async (_event, { weekStart }: { weekStart?: string }) => {
+    return await getTimesheetWeek(weekStart)
+  })
+
+  // Returns a result instead of throwing: errors thrown across IPC lose their type,
+  // and the renderer needs to tell "approvals disabled" apart from other failures.
+  ipcMain.handle('submit-timesheet', async (_event, {
+    periodStart,
+    periodEnd,
+    stopEntryId
+  }: { periodStart: string; periodEnd: string; stopEntryId?: number }): Promise<SubmitTimesheetResult> => {
+    try {
+      if (stopEntryId !== undefined) {
+        await stopTimer(stopEntryId)
+        forceRefreshTrayStatus().catch(console.error)
+      }
+      await submitTimesheet(periodStart, periodEnd)
+      console.log(`[ipc] submitted timesheet ${periodStart}..${periodEnd}`)
+      return { ok: true }
+    } catch (err) {
+      console.error('[ipc] submit-timesheet failed:', err)
+      return {
+        ok: false,
+        code: err instanceof ApprovalsDisabledError ? 'approvals-disabled' : 'error',
+        message: (err as Error).message
+      }
+    }
   })
 
   ipcMain.handle('get-release-notes', async () => {

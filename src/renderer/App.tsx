@@ -9,6 +9,7 @@ import OfflineNotification from './components/OfflineNotification'
 import GoOnlineNotification from './components/GoOnlineNotification'
 import TrayMenu from './components/TrayMenu'
 import DailyScrumNotification from './components/DailyScrumNotification'
+import SubmitTimesheetNotification from './components/SubmitTimesheetNotification'
 
 function getView(): NotificationView {
   const params = new URLSearchParams(window.location.search)
@@ -39,6 +40,8 @@ export default function App(): JSX.Element {
       return <TrayMenu />
     case 'daily-scrum':
       return <DailyScrumNotification />
+    case 'submit-timesheet':
+      return <SubmitTimesheetNotification />
     default:
       return <NoTimerNotification />
   }
