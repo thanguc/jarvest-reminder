@@ -21,6 +21,19 @@ function formatDateDisplay(dateStr: string): string {
   return `${d}/${m}/${y}`
 }
 
+const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+// Day of week (0 = Sunday) of a complete, valid dd/MM/yyyy text, or null while it is
+// still being typed or invalid, so the chip never shows a stale day.
+function weekdayOfText(text: string): number | null {
+  const match = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+  if (!match) return null
+  const [, d, m, y] = match.map(Number)
+  const date = new Date(y, m - 1, d)
+  if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d) return null
+  return date.getDay()
+}
+
 const CLOSE_DELAY_SECONDS = 5
 // Room above the shell for the search list to open upward (see useFloatingList).
 const SEARCH_LIST_RESERVE = 150
@@ -176,6 +189,7 @@ export default function DailyScrumNotification(): JSX.Element {
 
   const minutesRef = useRef<HTMLInputElement>(null)
   const hiddenDateRef = useRef<HTMLInputElement>(null)
+  const dateInputRef = useRef<HTMLInputElement>(null)
   const closeCountdownRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   // Load projects + prefs + config; jump to step 4 if both project & task are already saved
@@ -338,6 +352,8 @@ export default function DailyScrumNotification(): JSX.Element {
 
   const isFormDisabled = saving || saved
   const notWorkday = !!config && !isWorkday(selectedDate, config.schedule.workDays)
+  const typedWeekday = weekdayOfText(dateText)
+  const typedIsWorkday = typedWeekday !== null && (!config || config.schedule.workDays.includes(typedWeekday))
 
   // Breadcrumb items — one per completed step before the current one
   const breadcrumbItems: { label: string; step: Step }[] = []
@@ -448,7 +464,23 @@ export default function DailyScrumNotification(): JSX.Element {
                 <div className="flex-1 min-w-0">
                   <FieldLabel>Date</FieldLabel>
                   <div className={`gap-2 px-2.5 ${fieldBox(!!dateError)}`}>
+                    {typedWeekday !== null && (
+                      <span
+                        // Clicking the chip puts the caret in the date input, as if it were part of it.
+                        onMouseDown={(e) => { e.preventDefault(); dateInputRef.current?.focus() }}
+                        className={`shrink-0 w-8 text-center py-[3px] rounded-[5px] text-[11px] font-semibold leading-none select-none cursor-text ${
+                          isFormDisabled
+                            ? 'bg-slate-100 text-slate-400'
+                            : typedIsWorkday
+                              ? 'bg-[#1558BC]/[0.08] text-[#1558BC]'
+                              : 'bg-[#D97706]/[0.08] text-[#D97706]'
+                        }`}
+                      >
+                        {WEEKDAY_LABELS[typedWeekday]}
+                      </span>
+                    )}
                     <input
+                      ref={dateInputRef}
                       type="text"
                       value={dateText}
                       onChange={(e) => handleDateTextChange(e.target.value)}
