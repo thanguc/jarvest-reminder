@@ -5,7 +5,8 @@ publish:
   owner: thanguc
   repo: jarvest-reminder
   releaseType: release
-# Body of the GitHub release, which is also the "What's new" text in Settings.
+# Goes into latest.yml only. The GitHub release body (shown in Settings > What's new)
+# is set by the "Set release notes" step in .github/workflows/release.yml.
 releaseInfo:
   releaseNotesFile: resources/release-notes.md
 directories:

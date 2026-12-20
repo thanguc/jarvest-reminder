@@ -58,3 +58,20 @@ jobs:
           MAIN_VITE_HARVEST_CLIENT_SECRET: ${{ secrets.MAIN_VITE_HARVEST_CLIENT_SECRET }}
           MAIN_VITE_JIRA_CLIENT_ID: ${{ secrets.MAIN_VITE_JIRA_CLIENT_ID }}
           MAIN_VITE_JIRA_CLIENT_SECRET: ${{ secrets.MAIN_VITE_JIRA_CLIENT_SECRET }}
+
+      # electron-builder only puts releaseNotesFile into latest.yml; it creates the
+      # GitHub release with an empty body. The body is what the release page and the
+      # in-app "What's new" (Settings) show, so set it explicitly.
+      - name: Set release notes on the GitHub release
+        if: steps.version.outputs.skip != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          gh release edit "v$VERSION" --notes-file resources/release-notes.md
+          BODY=$(gh release view "v$VERSION" --json body --jq .body)
+          if ! printf '%s' "$BODY" | grep -qF "$VERSION"; then
+            echo "::error::Release v$VERSION still has no release notes."
+            exit 1
+          fi
