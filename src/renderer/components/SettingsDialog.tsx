@@ -791,7 +791,7 @@ export default function SettingsDialog(): JSX.Element {
                   <details className="group border-t border-slate-200 p-3">
                     <summary className="flex items-center gap-1.5 cursor-pointer list-none">
                       <ChevronRightIcon className="w-3.5 h-3.5 text-slate-500 transition-transform group-open:rotate-90" />
-                      <p className="text-xs font-semibold text-slate-700">What's new in {releaseNotes.version}</p>
+                      <p className="text-xs font-semibold text-slate-700">Changelog</p>
                     </summary>
                     <div
                       className="max-h-36 overflow-auto mt-2 pl-5 text-xs text-slate-500 leading-relaxed"
