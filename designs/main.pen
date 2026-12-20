@@ -10725,16 +10725,50 @@
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "D1KiLb",
-                              "name": "Date Value",
+                              "type": "frame",
+                              "id": "yuDpz",
+                              "name": "Date Value Group",
                               "width": "fill_container",
-                              "fill": "$ink",
-                              "fontFamily": "Inter",
-                              "fontSize": 13,
-                              "fontWeight": "normal",
-                              "content": "20/12/2026",
-                              "textGrowth": "fixed-width"
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "l6zXQ",
+                                  "name": "Weekday Chip",
+                                  "width": 32,
+                                  "fill": "#D9770614",
+                                  "cornerRadius": 5,
+                                  "padding": [
+                                    2,
+                                    0
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "AcpYa",
+                                      "name": "Weekday Chip Label",
+                                      "fill": "#D97706",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "600",
+                                      "content": "Sun"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "D1KiLb",
+                                  "name": "Date Value",
+                                  "fill": "$ink",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "20/12/2026"
+                                }
+                              ]
                             },
                             {
                               "type": "frame",
@@ -11245,16 +11279,50 @@
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "HCPzC",
-                              "name": "Date Value",
+                              "type": "frame",
+                              "id": "HZ3yc",
+                              "name": "Date Value Group",
                               "width": "fill_container",
-                              "fill": "$ink",
-                              "fontFamily": "Inter",
-                              "fontSize": 13,
-                              "fontWeight": "normal",
-                              "content": "19/12/2026",
-                              "textGrowth": "fixed-width"
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "NS77u",
+                                  "name": "Weekday Chip",
+                                  "width": 32,
+                                  "fill": "#1558BC14",
+                                  "cornerRadius": 5,
+                                  "padding": [
+                                    2,
+                                    0
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "RY6CE",
+                                      "name": "Weekday Chip Label",
+                                      "fill": "$blue",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "600",
+                                      "content": "Fri"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "HCPzC",
+                                  "name": "Date Value",
+                                  "fill": "$ink",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "18/12/2026"
+                                }
+                              ]
                             },
                             {
                               "type": "frame",
@@ -11765,16 +11833,50 @@
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "wOTmz",
-                              "name": "Date Value",
+                              "type": "frame",
+                              "id": "gCPOX",
+                              "name": "Date Value Group",
                               "width": "fill_container",
-                              "fill": "$faint",
-                              "fontFamily": "Inter",
-                              "fontSize": 13,
-                              "fontWeight": "normal",
-                              "content": "19/12/2026",
-                              "textGrowth": "fixed-width"
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "G7pgzj",
+                                  "name": "Weekday Chip",
+                                  "width": 32,
+                                  "fill": "#1558BC14",
+                                  "cornerRadius": 5,
+                                  "padding": [
+                                    2,
+                                    0
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ZrqdK",
+                                      "name": "Weekday Chip Label",
+                                      "fill": "$blue",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "600",
+                                      "content": "Fri"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "wOTmz",
+                                  "name": "Date Value",
+                                  "fill": "$faint",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "18/12/2026"
+                                }
+                              ]
                             },
                             {
                               "type": "frame",
@@ -13670,16 +13772,50 @@
                           "alignItems": "center",
                           "children": [
                             {
-                              "type": "text",
-                              "id": "ryWZ9",
-                              "name": "Date Value",
+                              "type": "frame",
+                              "id": "zEGuj",
+                              "name": "Date Value Group",
                               "width": "fill_container",
-                              "fill": "$ink",
-                              "fontFamily": "Inter",
-                              "fontSize": 13,
-                              "fontWeight": "normal",
-                              "content": "20/12/2026",
-                              "textGrowth": "fixed-width"
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "stloY",
+                                  "name": "Weekday Chip",
+                                  "width": 32,
+                                  "fill": "#1558BC14",
+                                  "cornerRadius": 5,
+                                  "padding": [
+                                    2,
+                                    0
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "pSlKg",
+                                      "name": "Weekday Chip Label",
+                                      "fill": "$blue",
+                                      "fontFamily": "Inter",
+                                      "fontSize": 11,
+                                      "fontWeight": "600",
+                                      "content": "Fri"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "ryWZ9",
+                                  "name": "Date Value",
+                                  "fill": "$ink",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "18/12/2026"
+                                }
+                              ]
                             },
                             {
                               "type": "frame",
