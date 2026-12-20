@@ -16,10 +16,13 @@ import {
   KanbanIcon,
   LoaderIcon,
   MinusIcon,
+  PlayIcon,
   PlusIcon,
   PowerIcon,
   RotateCwIcon,
+  SendIcon,
   SlidersIcon,
+  SquareIcon,
   TimerIcon,
   TriangleAlertIcon,
   ClockIcon,
@@ -74,6 +77,36 @@ function renderMarkdown(markdown: string): string {
 function SectionLabel({ children }: { children: ReactNode }): JSX.Element {
   return (
     <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-[0.06em] mb-2">{children}</p>
+  )
+}
+
+function Switch({
+  checked,
+  onChange,
+  label,
+  small = false
+}: {
+  checked: boolean
+  onChange: () => void
+  label: string
+  small?: boolean
+}): JSX.Element {
+  return (
+    <button
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onChange}
+      className={`relative inline-flex shrink-0 items-center rounded-full p-[3px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1558BC] focus-visible:ring-offset-1 ${
+        small ? 'w-[34px] h-5' : 'w-[38px] h-[22px]'
+      } ${checked ? 'bg-[#1558BC]' : 'bg-slate-300'}`}
+    >
+      <span
+        className={`pointer-events-none inline-block rounded-full bg-white shadow transform transition-transform ${
+          small ? 'w-3.5 h-3.5' : 'w-4 h-4'
+        } ${checked ? (small ? 'translate-x-3.5' : 'translate-x-4') : 'translate-x-0'}`}
+      />
+    </button>
   )
 }
 
@@ -242,7 +275,9 @@ export default function SettingsDialog(): JSX.Element {
   const savedConfig = useRef<AppConfig>(DEFAULT_CONFIG)
 
   const isDirty =
-    forceDirty || JSON.stringify(config.schedule) !== JSON.stringify(savedConfig.current.schedule)
+    forceDirty ||
+    JSON.stringify(config.schedule) !== JSON.stringify(savedConfig.current.schedule) ||
+    JSON.stringify(config.automation) !== JSON.stringify(savedConfig.current.automation)
   const hasErrors = Object.values(errors).some(Boolean)
 
   useEffect(() => {
@@ -349,7 +384,22 @@ export default function SettingsDialog(): JSX.Element {
 
   const clearError = (key: string): void => setErrors((prev) => ({ ...prev, [key]: '' }))
 
+  const toggleAutomation = (key: keyof AppConfig['automation']): void => {
+    setConfig((prev) => ({ ...prev, automation: { ...prev.automation, [key]: !prev.automation[key] } }))
+    setSaved(false)
+    setSaveFailed(false)
+  }
+
   const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  const automationRows: ReadonlyArray<{
+    key: keyof AppConfig['automation']
+    title: string
+    Icon: (p: { className?: string }) => JSX.Element
+  }> = [
+    { key: 'autoStart', title: 'Auto-start timer', Icon: PlayIcon },
+    { key: 'autoStop', title: 'Auto-stop timer', Icon: SquareIcon },
+    { key: 'autoSubmit', title: 'Auto-submit timesheet', Icon: SendIcon }
+  ]
   // Weeks start on Monday in the UI; values stay JS getDay() numbers (0 = Sunday).
   const weekOrder = [1, 2, 3, 4, 5, 6, 0]
 
@@ -682,6 +732,24 @@ export default function SettingsDialog(): JSX.Element {
                 </div>
               </div>
             </section>
+
+            <section>
+              <SectionLabel>Automation</SectionLabel>
+              <div className="rounded-[10px] border border-slate-200 bg-white divide-y divide-slate-200">
+                {automationRows.map(({ key, title, Icon }) => {
+                  const on = config.automation[key]
+                  return (
+                    <div key={key} className="flex items-center gap-2.5 h-[38px] px-3">
+                      <Icon className={`w-3.5 h-3.5 shrink-0 ${on ? 'text-[#1558BC]' : 'text-slate-400'}`} />
+                      <p className={`flex-1 min-w-0 truncate text-[13px] font-semibold ${on ? 'text-slate-900' : 'text-slate-500'}`}>
+                        {title}
+                      </p>
+                      <Switch small checked={on} label={title} onChange={() => toggleAutomation(key)} />
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
           </div>
         )}
 
@@ -702,25 +770,16 @@ export default function SettingsDialog(): JSX.Element {
                     Keeps Jarvest Reminder running every time you log in, so you never miss a reminder.
                   </p>
                 </div>
-                <button
-                  role="switch"
-                  aria-checked={config.runOnStartup}
-                  onClick={() => {
+                <Switch
+                  checked={config.runOnStartup}
+                  label="Run on Windows startup"
+                  onChange={() => {
                     const newValue = !config.runOnStartup
                     setConfig((prev) => ({ ...prev, runOnStartup: newValue }))
                     savedConfig.current = { ...savedConfig.current, runOnStartup: newValue }
                     window.jarvest.setRunOnStartup(newValue)
                   }}
-                  className={`relative inline-flex w-[38px] h-[22px] shrink-0 items-center rounded-full p-[3px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1558BC] focus-visible:ring-offset-1 ${
-                    config.runOnStartup ? 'bg-[#1558BC]' : 'bg-slate-300'
-                  }`}
-                >
-                  <span
-                    className={`pointer-events-none inline-block w-4 h-4 rounded-full bg-white shadow transform transition-transform ${
-                      config.runOnStartup ? 'translate-x-4' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
+                />
               </div>
             </section>
 

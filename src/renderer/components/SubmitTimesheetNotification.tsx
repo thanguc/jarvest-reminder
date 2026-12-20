@@ -3,9 +3,21 @@ import { TimesheetDay, TimesheetStatus, TimesheetWeek } from '../../shared/types
 import NotificationShell from './NotificationShell'
 import ExternalLinkIcon from './ExternalLinkIcon'
 import { ChevronLeftIcon, ChevronRightIcon, LoaderIcon, SendIcon, SquareIcon } from './Icons'
-import { Banner, Button, Message } from './ui'
+import { Banner, Button, CloseButton, CountdownStatus, Message } from './ui'
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const AUTO_SUBMIT_SECONDS = 60
+const CLOSE_DELAY_SECONDS = 5
+
+/**
+ * Set when the scheduler opens the view (the tray sets neither): `mode` 'auto' may count down
+ * to submitting, 'reminder' only shows the week; `week` is the last work day (YYYY-MM-DD).
+ */
+function getLaunchParams(): { mode: 'auto' | 'reminder' | null; week: string | null } {
+  const params = new URLSearchParams(window.location.search)
+  const mode = params.get('mode')
+  return { mode: mode === 'auto' || mode === 'reminder' ? mode : null, week: params.get('week') }
+}
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const BAR_TRACK_HEIGHT = 44
 // Tall enough for a two-line banner, so one-line messages don't shrink the window.
@@ -183,12 +195,24 @@ export default function SubmitTimesheetNotification(): JSX.Element {
   const [submittedAt, setSubmittedAt] = useState<string | null>(null)
   const [harvestBaseUrl, setHarvestBaseUrl] = useState('https://app.harvestapp.com')
 
-  const refreshOnFocusRef = useRef(false)
+  const [{ mode, week: launchWeek }] = useState(getLaunchParams)
+  const scheduled = mode !== null
+  const [autoSubmitOn, setAutoSubmitOn] = useState(false)
+  // Any submit attempt, week change or trip to Harvest ends the countdown for good.
+  const [autoCancelled, setAutoCancelled] = useState(false)
+  const [countdown, setCountdown] = useState(AUTO_SUBMIT_SECONDS)
+  const [closeCountdown, setCloseCountdown] = useState<number | null>(null)
 
-  /** `silent` keeps the current week on screen while reloading (no loading row). */
-  const load = useCallback(async (weekStart?: string, silent = false): Promise<void> => {
+  const refreshOnFocusRef = useRef(false)
+  const handleSubmitRef = useRef<() => void>(() => {})
+
+  /**
+   * `weekStart` is any day of the week to show. `silent` keeps the current week on screen while
+   * reloading (no loading row); `previewRange` shows its range in the header before data arrives.
+   */
+  const load = useCallback(async (weekStart?: string, silent = false, previewRange = true): Promise<void> => {
     if (!silent) setLoading(true)
-    if (weekStart) setDisplayStart(weekStart)
+    if (weekStart && previewRange) setDisplayStart(weekStart)
     setError(null)
     try {
       const data = await window.jarvest.getTimesheetWeek(weekStart)
@@ -205,14 +229,17 @@ export default function SubmitTimesheetNotification(): JSX.Element {
   }, [])
 
   useEffect(() => {
-    load()
+    // The launch day isn't the week's first day: let the loaded week set the header range.
+    load(launchWeek ?? undefined, false, false)
     window.jarvest.getConfig().then((cfg) => {
       if (cfg.harvest.baseUrl) setHarvestBaseUrl(cfg.harvest.baseUrl)
+      setAutoSubmitOn(cfg.automation.autoSubmit)
     })
-  }, [load])
+  }, [load, launchWeek])
 
   const handleSubmit = async (): Promise<void> => {
     if (!week) return
+    setAutoCancelled(true)
     setPhase('submitting')
     setError(null)
     const result = await window.jarvest.submitTimesheet(week.periodStart, week.periodEnd, week.runningEntry?.id)
@@ -221,6 +248,7 @@ export default function SubmitTimesheetNotification(): JSX.Element {
       setSubmittedAt(`${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`)
       setWeek({ ...week, status: 'submitted', runningEntry: null })
       setPhase('submitted')
+      if (scheduled) startCloseCountdown()
     } else if (result.code === 'approvals-disabled') {
       setPhase('approvals-off')
     } else {
@@ -229,12 +257,37 @@ export default function SubmitTimesheetNotification(): JSX.Element {
     }
   }
 
+  handleSubmitRef.current = handleSubmit
+
+  const startCloseCountdown = (): void => {
+    let remaining = CLOSE_DELAY_SECONDS
+    setCloseCountdown(remaining)
+    const timer = setInterval(() => {
+      remaining -= 1
+      if (remaining <= 0) {
+        clearInterval(timer)
+        setCloseCountdown(0)
+        window.jarvest.dismiss()
+      } else {
+        setCloseCountdown(remaining)
+      }
+    }, 1000)
+  }
+
   const openWeekInHarvest = (dismissAfter = true): void => {
     const [y, m, d] = (week?.periodStart ?? '').split('-')
     const path = week ? `/time/week/${y}/${m}/${d}` : '/time'
     window.jarvest.openExternal(`${harvestBaseUrl}${path}`)
     if (dismissAfter) window.jarvest.dismiss()
-    else refreshOnFocusRef.current = true
+    else {
+      refreshOnFocusRef.current = true
+      setAutoCancelled(true)
+    }
+  }
+
+  const goToWeek = (weekStart: string): void => {
+    setAutoCancelled(true)
+    load(weekStart)
   }
 
   // After fixing entries in Harvest the user comes back here: reload so the review isn't stale.
@@ -259,11 +312,35 @@ export default function SubmitTimesheetNotification(): JSX.Element {
   const alreadyDone = week?.status === 'submitted' || week?.status === 'approved'
   const isEmpty = !!week && week.totalHours === 0
 
+  // Harvest has nothing to submit in an empty week, so it never counts down.
+  const autoActive =
+    mode === 'auto' && autoSubmitOn && !autoCancelled && !loading && phase === 'review' &&
+    week?.status === 'not-submitted' && !isEmpty
+
+  useEffect(() => {
+    if (!autoActive) return
+    let remaining = AUTO_SUBMIT_SECONDS
+    setCountdown(remaining)
+    const timer = setInterval(() => {
+      remaining -= 1
+      if (remaining <= 0) {
+        clearInterval(timer)
+        setCountdown(0)
+        handleSubmitRef.current()
+      } else {
+        setCountdown(remaining)
+      }
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [autoActive])
+
+  const status = autoActive ? <CountdownStatus>Auto-submit in {countdown}s</CountdownStatus> : null
+
   let actions: JSX.Element
   if (phase === 'submitted' || phase === 'approvals-off') {
     actions = (
       <>
-        <Button onClick={dismiss}>Close</Button>
+        <CloseButton onClick={dismiss} countdown={closeCountdown} />
         <Button variant="primary" onClick={() => openWeekInHarvest()}>
           {phase === 'submitted' ? 'View in Harvest' : 'Open Harvest'}
           <ExternalLinkIcon />
@@ -273,21 +350,35 @@ export default function SubmitTimesheetNotification(): JSX.Element {
   } else if (week?.runningEntry && !alreadyDone) {
     actions = (
       <>
-        <Button onClick={dismiss} disabled={phase === 'submitting'}>Cancel</Button>
+        <Button onClick={dismiss} disabled={phase === 'submitting'}>{scheduled ? 'Dismiss' : 'Cancel'}</Button>
         <Button variant="danger" onClick={handleSubmit} disabled={busy}>
           {phase === 'submitting' ? <LoaderIcon className="w-3.5 h-3.5" /> : <SquareIcon className="w-3.5 h-3.5" />}
-          {phase === 'submitting' ? 'Submitting…' : 'Stop timer & submit'}
+          {phase === 'submitting' ? 'Submitting…' : scheduled ? 'Stop & submit' : 'Stop timer & submit'}
+        </Button>
+      </>
+    )
+  } else if (scheduled && isEmpty && !alreadyDone) {
+    actions = (
+      <>
+        <Button onClick={dismiss}>Close</Button>
+        <Button variant="primary" onClick={() => openWeekInHarvest()}>
+          Open Harvest
+          <ExternalLinkIcon />
         </Button>
       </>
     )
   } else {
+    // Shorter labels when scheduled, so the countdown fits beside them.
     const label = phase === 'submitting' ? 'Submitting…'
       : week?.status === 'approved' ? 'Approved'
       : week?.status === 'submitted' ? 'Submitted'
+      : scheduled ? 'Submit now'
       : 'Submit for approval'
     actions = (
       <>
-        <Button onClick={dismiss} disabled={phase === 'submitting'}>{alreadyDone ? 'Close' : 'Cancel'}</Button>
+        <Button onClick={dismiss} disabled={phase === 'submitting'}>
+          {alreadyDone ? 'Close' : scheduled ? 'Dismiss' : 'Cancel'}
+        </Button>
         <Button variant="primary" onClick={handleSubmit} disabled={busy || !week || alreadyDone || isEmpty}>
           {phase === 'submitting' ? <LoaderIcon className="w-3.5 h-3.5" /> : <SendIcon className="w-3.5 h-3.5" />}
           {label}
@@ -297,11 +388,11 @@ export default function SubmitTimesheetNotification(): JSX.Element {
   }
 
   return (
-    <NotificationShell title="Submit timesheet" actions={actions}>
+    <NotificationShell title="Submit timesheet" status={status} actions={actions}>
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={() => displayStart && load(shiftWeek(displayStart, -1))}
+          onClick={() => displayStart && goToWeek(shiftWeek(displayStart, -1))}
           disabled={busy || !displayStart || phase === 'submitted'}
           className="w-7 h-7 flex items-center justify-center rounded-[7px] border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white transition-colors"
           aria-label="Previous week"
@@ -323,7 +414,7 @@ export default function SubmitTimesheetNotification(): JSX.Element {
         </div>
         <button
           type="button"
-          onClick={() => displayStart && load(shiftWeek(displayStart, 1))}
+          onClick={() => displayStart && goToWeek(shiftWeek(displayStart, 1))}
           disabled={busy || !displayStart || isCurrentWeekStart(displayStart) || phase === 'submitted'}
           className="w-7 h-7 flex items-center justify-center rounded-[7px] border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-white transition-colors"
           aria-label="Next week"
